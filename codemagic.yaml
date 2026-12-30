@@ -16,6 +16,8 @@ workflows:
     name: 내방 iOS App Store 빌드
     max_build_duration: 60
     instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: Codemagic
     environment:
       node: latest
       xcode: latest
@@ -48,10 +50,10 @@ workflows:
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
-    # App Store Connect 자동 업로드를 쓰려면 Codemagic에서 연동을 만든 뒤 주석을 풀어라.
+    # App Store Connect 자동 업로드(TestFlight)를 쓰려면 앱 등록 후 주석을 풀어라.
     # publishing:
     #   app_store_connect:
-    #     api_key: <Codemagic에 등록한 App Store Connect 연동 이름>
+    #     auth: integration
 
   android-release:
     name: 내방 Android Google Play 빌드
