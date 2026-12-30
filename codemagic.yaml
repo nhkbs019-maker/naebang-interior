@@ -22,9 +22,6 @@ workflows:
       node: latest
       xcode: latest
       cocoapods: default
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: com.naebang.interior
     scripts:
       - name: npm 패키지 설치
         script: |
@@ -38,15 +35,29 @@ workflows:
           if grep -q 'TARGETED_DEVICE_FAMILY = "1,2"' ios/App/App.xcodeproj/project.pbxproj; then
             sed -i '' 's/TARGETED_DEVICE_FAMILY = "1,2"/TARGETED_DEVICE_FAMILY = 1/g' ios/App/App.xcodeproj/project.pbxproj
           fi
+      - name: 키체인 초기화 및 Apple 서명 파일 자동 생성/조회
+        script: |
+          keychain initialize
+          app-store-connect fetch-signing-files "com.naebang.interior" \
+            --type IOS_APP_STORE \
+            --create
+          keychain add-certificates
+          xcode-project use-profiles
       - name: 빌드 번호 올리기
         script: |
           cd ios/App
           agvtool new-version -all "$BUILD_NUMBER"
       - name: App Store용 IPA 빌드
         script: |
-          xcode-project build-ipa \
-            --project "ios/App/App.xcodeproj" \
-            --scheme "App"
+          if [ -d "ios/App/App.xcworkspace" ]; then
+            xcode-project build-ipa \
+              --workspace "ios/App/App.xcworkspace" \
+              --scheme "App"
+          else
+            xcode-project build-ipa \
+              --project "ios/App/App.xcodeproj" \
+              --scheme "App"
+          fi
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
