@@ -1,0 +1,4068 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>내방:나도방이생겼다인테리어시뮬레이션</title>
+  <style>
+    :root {
+      --bg: #F4EBDD;
+      --bg-glow: #FBEFDD;
+      --surface: #FFFBF5;
+      --surface-2: #F6EDE0;
+      --surface-3: #EFE0CD;
+      --text: #33251B;
+      --text-muted: #8B7565;
+      --border: #E7D6C1;
+      --accent: #C4643F;
+      --accent-strong: #A94F2F;
+      --accent-soft: #F8E3D5;
+      --danger: #C8483E;
+      --danger-soft: #FBE3DF;
+      --ok: #3B7653;
+      --ok-soft: #E4F1E8;
+      --wood: #C08A5A;
+      --shadow: 0 10px 28px rgba(84, 52, 24, 0.12);
+      --shadow-sm: 0 2px 8px rgba(84, 52, 24, 0.08);
+      --photo-a: #F8EAD6;
+      --photo-b: #EBD6BA;
+      --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+      --font-title: 'Jua', 'Pretendard', sans-serif;
+      --font-num: 'JetBrains Mono', 'Pretendard', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #14100C;
+        --bg-glow: #231A12;
+        --surface: #211A14;
+        --surface-2: #2B221A;
+        --surface-3: #362B20;
+        --text: #F5EADB;
+        --text-muted: #B29C88;
+        --border: #3D3025;
+        --accent: #E3845B;
+        --accent-strong: #F09A73;
+        --accent-soft: #3E281D;
+        --danger: #F07B70;
+        --danger-soft: #3F2220;
+        --ok: #6EBF95;
+        --ok-soft: #1E3328;
+        --shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+        --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
+        --photo-a: #2C2219;
+        --photo-b: #191310;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      background-image: radial-gradient(120% 55% at 50% 0%, var(--bg-glow), var(--bg) 62%);
+      background-attachment: fixed;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.4;
+      overscroll-behavior: none;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    button {
+      font-family: inherit;
+    }
+
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 12px calc(28px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    @media (min-width: 880px) {
+      .app {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(360px, 0.85fr);
+        align-items: start;
+        gap: 16px;
+        padding: 18px 20px calc(30px + env(safe-area-inset-bottom));
+      }
+      .top-bar {
+        grid-column: 1 / -1;
+      }
+    }
+
+    /* ---------- Header ---------- */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-family: var(--font-title);
+      font-size: 24px;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0 2px;
+      word-break: break-all;
+    }
+
+    .brand-sub {
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--accent-strong);
+      line-height: 1.2;
+    }
+
+    .brand-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--accent-strong);
+      background: var(--accent-soft);
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      white-space: nowrap;
+    }
+    .btn-ghost:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    .btn-ghost.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-strong);
+    }
+
+    /* ---------- Stage Card ---------- */
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 10px 10px 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .stage-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 2px 0;
+    }
+
+    .room-badge {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 2px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 6px 12px 7px;
+      cursor: pointer;
+      color: var(--text);
+      font-family: inherit;
+      line-height: 1;
+    }
+    .room-badge .rb-dims {
+      font-family: var(--font-num);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+    .room-badge .rb-unit {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-left: 2px;
+    }
+    .room-badge .rb-sep {
+      margin: 0 5px;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+    .room-badge .rb-pyeong {
+      font-family: var(--font-num);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent-strong);
+      letter-spacing: -0.02em;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .status-pill.ok {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+    .status-pill.warn {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .stage-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .photo-frame {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 18px;
+      padding: 12px 8px 10px;
+      background: linear-gradient(165deg, var(--photo-a), var(--photo-b));
+      box-shadow:
+        inset 0 0 0 1px rgba(120, 80, 40, 0.12),
+        inset 0 10px 22px rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+      touch-action: none;
+    }
+    .photo-frame::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(120% 90% at 50% 42%, transparent 55%, rgba(70, 40, 15, 0.16) 100%);
+      border-radius: inherit;
+    }
+
+    .stage-inner {
+      position: relative;
+      z-index: 1;
+      line-height: 0;
+    }
+
+    #scene {
+      display: block;
+      touch-action: none;
+    }
+
+    .label-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .furn-label {
+      position: absolute;
+      transform: translate(-50%, -115%);
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1;
+      padding: 3px 6px 3px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      box-shadow: 0 1px 4px rgba(60, 30, 10, 0.16);
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+    .furn-label.selected {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent-strong);
+      z-index: 3;
+    }
+    .furn-label.warn {
+      background: var(--danger);
+      color: #FFFFFF;
+      border-color: var(--danger);
+    }
+
+    .op-label {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 3px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stage-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 0 2px;
+    }
+
+    /* Mode switch: 2.5D 편집 / 3D 집들이 */
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .mode-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+    .mode-btn.active {
+      background: var(--accent);
+      color: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(60, 30, 10, 0.18);
+    }
+
+    .stage-head-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    /* Zoom bar overlay in 2.5D mode */
+    .zoom-bar {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      z-index: 6;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(255, 252, 247, 0.88);
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(45, 25, 10, 0.14);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    @media (prefers-color-scheme: dark) {
+      .zoom-bar { background: rgba(34, 30, 26, 0.88); }
+    }
+    .zoom-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font-num);
+      font-size: 14px;
+      font-weight: 700;
+      min-width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6px;
+    }
+    .zoom-btn:active { background: var(--surface-2); }
+    .zoom-readout {
+      font-family: var(--font-num);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+      min-width: 38px;
+      text-align: center;
+      cursor: pointer;
+      border: 0;
+      background: transparent;
+      padding: 4px 2px;
+    }
+    .photo-frame.zoomed { cursor: grab; }
+    .photo-frame.zoomed:active { cursor: grabbing; }
+    .stage-inner {
+      transform-origin: center center;
+      will-change: transform;
+    }
+
+    /* 3D walkthrough view */
+    .view3d-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .view3d-wrap.active { display: flex; }
+    .photo-frame.hidden { display: none; }
+    .view3d-frame {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #E8EEF5 0%, #D9CFC2 100%);
+      box-shadow:
+        inset 0 0 0 1px rgba(80, 60, 40, 0.14),
+        0 2px 10px rgba(45, 25, 10, 0.1);
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      aspect-ratio: 4 / 3.4;
+      min-height: 290px;
+      max-height: 460px;
+      width: 100%;
+    }
+    #scene3d {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+    #scene3d:active { cursor: grabbing; }
+    .v3d-hud-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 4;
+      gap: 6px;
+    }
+    .v3d-pill {
+      pointer-events: auto;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255, 252, 247, 0.86);
+      color: var(--text);
+      border: 1px solid rgba(100, 75, 50, 0.16);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      white-space: nowrap;
+    }
+    .v3d-mood-group {
+      pointer-events: auto;
+      display: inline-flex;
+      gap: 2px;
+      padding: 2px;
+      border-radius: 999px;
+      background: rgba(255, 252, 247, 0.86);
+      border: 1px solid rgba(100, 75, 50, 0.16);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    .v3d-mood-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .v3d-mood-btn.active {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+    @media (prefers-color-scheme: dark) {
+      .v3d-pill, .v3d-mood-group { background: rgba(34, 30, 26, 0.86); border-color: rgba(255,255,255,0.14); }
+    }
+    .v3d-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .v3d-presets {
+      display: inline-flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .v3d-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .v3d-btn:active { transform: scale(0.96); }
+    .v3d-btn.active {
+      background: var(--accent);
+      border-color: var(--accent-strong);
+      color: #FFFFFF;
+    }
+    .v3d-zoom {
+      display: inline-flex;
+      gap: 3px;
+      align-items: center;
+    }
+
+    /* Fine nudge pad inside inspector */
+    .nudge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 2px;
+      flex-wrap: wrap;
+    }
+    .nudge-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .nudge-btns {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+    }
+    .nudge-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      min-width: 34px;
+      height: 32px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6px;
+    }
+    .nudge-btn:active {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent-strong);
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .style-chip {
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border-color: transparent;
+    }
+    .style-chip::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .stage-tip {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* SVG scene helpers */
+    .furn {
+      cursor: grab;
+      touch-action: none;
+    }
+    .furn:active {
+      cursor: grabbing;
+    }
+    .face {
+      vector-effect: non-scaling-stroke;
+      stroke-width: 1px;
+    }
+    .furn.selected .face {
+      stroke: var(--accent);
+      stroke-width: 2.5px;
+    }
+    .furn.collision .face {
+      stroke: var(--danger);
+      stroke-width: 2.5px;
+    }
+    .furn.selected.collision .face {
+      stroke: var(--danger);
+      stroke-width: 2.5px;
+    }
+    .rug-item .rug-shape {
+      vector-effect: non-scaling-stroke;
+    }
+    .sel-ring {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 2.5px;
+      vector-effect: non-scaling-stroke;
+    }
+    .mote {
+      animation: moteFloat 5.5s ease-in-out infinite;
+    }
+    @keyframes moteFloat {
+      0% { opacity: 0; }
+      25% { opacity: 0.9; }
+      65% { opacity: 0.6; }
+      100% { opacity: 0; }
+    }
+
+    /* ---------- Inspector ---------- */
+    .inspector {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .inspector-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .inspector-name-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .inspector-title {
+      font-family: var(--font-title);
+      font-size: 17px;
+      font-weight: 400;
+      line-height: 1.2;
+      color: var(--text);
+    }
+    .inspector-title.empty {
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .inspector-dims {
+      font-family: var(--font-num);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .inspector-pos {
+      font-family: var(--font-num);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .inspector-hint {
+      margin: 0;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .inspector-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-sm {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      white-space: nowrap;
+    }
+    .btn-sm:active {
+      transform: scale(0.97);
+    }
+    .btn-sm.danger {
+      color: var(--danger);
+    }
+    .btn-sm.primary {
+      background: linear-gradient(180deg, var(--accent), var(--accent-strong));
+      color: #FFFFFF;
+      border-color: transparent;
+      box-shadow: 0 3px 10px rgba(196, 100, 63, 0.35);
+    }
+
+    .swatches {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      border: 2px solid rgba(0, 0, 0, 0.12);
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+    }
+    .swatch.active {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* ---------- Control Panel ---------- */
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 14px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      border: none;
+      border-radius: 10px;
+      padding: 7px 2px 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      line-height: 1.1;
+    }
+    .tab-btn .tab-ico {
+      font-size: 14px;
+      line-height: 1;
+    }
+    .tab-btn.active {
+      background: linear-gradient(180deg, var(--accent), var(--accent-strong));
+      color: #FFFFFF;
+      box-shadow: 0 3px 8px rgba(196, 100, 63, 0.3);
+    }
+
+    .tab-pane {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .tab-pane.active {
+      display: flex;
+    }
+
+    .sec-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin: 0 0 8px;
+      letter-spacing: 0.01em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sec-title::before {
+      content: '';
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .preset-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 9px 8px 8px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      color: var(--text);
+      transition: transform 0.08s ease;
+    }
+    .preset-btn:active {
+      transform: scale(0.96);
+    }
+    .preset-btn .p-ico {
+      width: 26px;
+      height: 26px;
+      margin-bottom: 2px;
+    }
+    .preset-btn strong {
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .preset-btn span {
+      font-family: var(--font-num);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .form-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      min-width: 0;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 9px;
+      font-size: 13px;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      min-width: 0;
+    }
+    input[type="number"] {
+      font-family: var(--font-num);
+      font-weight: 700;
+    }
+    input:focus, select:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .opening-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .opening-item span {
+      min-width: 0;
+      line-height: 1.35;
+    }
+
+    .style-card {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px;
+      background: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .style-card.current {
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+      background: var(--accent-soft);
+    }
+    .style-banner {
+      height: 32px;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+    .style-banner i {
+      flex: 1;
+      display: block;
+    }
+    .style-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .style-head strong {
+      font-family: var(--font-title);
+      font-weight: 400;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+    .style-palette {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .style-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.18);
+    }
+    .style-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 0;
+    }
+    .style-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 20, 12, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: var(--shadow);
+    }
+    .modal h3 {
+      margin: 0;
+      font-family: var(--font-title);
+      font-size: 18px;
+      font-weight: 400;
+    }
+
+    /* ---------- Showcase / Gallery ---------- */
+    .post-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .post-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .post-author {
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .post-meta {
+      font-family: var(--font-num);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .post-preview {
+      background: linear-gradient(165deg, var(--photo-a), var(--photo-b));
+      border-radius: 14px;
+      padding: 6px 6px 4px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border: 1px solid var(--border);
+    }
+    .post-preview svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      max-width: 300px;
+    }
+    .post-caption {
+      font-size: 12.5px;
+      margin: 0;
+      line-height: 1.45;
+    }
+    .post-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .like-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .like-btn.liked {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .hint-line {
+      margin: 0;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="top-bar">
+      <div class="brand">
+        <h1>내방<span class="brand-sub">:나도방이생겼다인테리어시뮬레이션</span></h1>
+        <span class="brand-tag">2.5D 방 꾸미기 · 360° 3D</span>
+      </div>
+      <div class="top-actions">
+        <button class="btn-ghost active" id="snapBtn" type="button">5cm 자석</button>
+        <button class="btn-ghost" id="undoBtn" type="button" disabled>↩ 되돌리기</button>
+      </div>
+    </header>
+
+    <section class="stage-card">
+      <div class="stage-head">
+        <button class="room-badge" id="roomBadge" type="button" title="방 크기 수정">
+          <span class="rb-dims" id="roomDimsBig">340×380</span><span class="rb-unit">cm</span>
+          <span class="rb-sep">·</span>
+          <span class="rb-pyeong" id="roomPyeong">3.9평</span>
+        </button>
+        <div class="stage-head-right">
+          <div class="mode-switch" role="tablist" aria-label="보기 전환">
+            <button class="mode-btn active" id="mode2dBtn" type="button">배치</button>
+            <button class="mode-btn" id="mode3dBtn" type="button">3D 집들이</button>
+          </div>
+          <span class="status-pill ok" id="collisionPill">배치 여유 있음</span>
+        </div>
+      </div>
+
+      <div class="stage-wrap" id="stageWrap">
+        <div class="photo-frame" id="photoFrame">
+          <div class="stage-inner" id="stageInner">
+            <svg id="scene" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2.5D 방 배치 미리보기"></svg>
+            <div class="label-layer" id="labelLayer"></div>
+          </div>
+          <div class="zoom-bar" aria-label="확대 조절">
+            <button class="zoom-btn" id="zoomOutBtn" type="button" aria-label="축소">−</button>
+            <button class="zoom-readout" id="zoomResetBtn" type="button" title="100%로 맞추기">100%</button>
+            <button class="zoom-btn" id="zoomInBtn" type="button" aria-label="확대">+</button>
+          </div>
+        </div>
+
+        <div class="view3d-wrap" id="view3dWrap">
+          <div class="view3d-frame" id="view3dFrame">
+            <canvas id="scene3d" aria-label="360도 3D 집들이 화면"></canvas>
+            <div class="v3d-hud-top">
+              <span class="v3d-pill" id="v3dAnglePill">360° 드래그해서 돌려보세요</span>
+              <div class="v3d-mood-group" role="group" aria-label="조명 분위기">
+                <button class="v3d-mood-btn active" data-mood="day" type="button">☀️ 낮</button>
+                <button class="v3d-mood-btn" data-mood="sunset" type="button">🌅 노을</button>
+                <button class="v3d-mood-btn" data-mood="night" type="button">🌙 밤</button>
+              </div>
+            </div>
+          </div>
+          <div class="v3d-controls">
+            <div class="v3d-presets">
+              <button class="v3d-btn active" data-cam="dollhouse" type="button">🏠 한눈에</button>
+              <button class="v3d-btn" data-cam="eye" type="button">👀 눈높이</button>
+              <button class="v3d-btn" data-cam="top" type="button">📐 위에서</button>
+              <button class="v3d-btn" id="tourBtn" type="button">▶ 360° 투어</button>
+            </div>
+            <div class="v3d-zoom">
+              <button class="v3d-btn" id="v3dZoomOut" type="button" aria-label="3D 축소">−</button>
+              <button class="v3d-btn" id="v3dZoomIn" type="button" aria-label="3D 확대">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-foot">
+          <span class="chip style-chip" id="styleBadge">따뜻한 우드 내추럴</span>
+          <span class="stage-tip" id="stageTip">두 손가락으로 확대하고 가구를 세밀하게 옮겨 보세요</span>
+        </div>
+      </div>
+
+      <div class="inspector" id="inspector">
+        <div class="inspector-head">
+          <div class="inspector-name-wrap">
+            <span class="inspector-title empty" id="selTitle">가구를 눌러 선택하세요</span>
+            <span class="inspector-dims" id="selDims"></span>
+          </div>
+          <span class="inspector-pos" id="selPos" style="display:none;"></span>
+        </div>
+
+        <div id="selControls" style="display:none; flex-direction:column; gap:9px;">
+          <div class="swatches" id="selSwatches"></div>
+          <div class="nudge-row">
+            <span class="nudge-label">미세 이동 <button class="v3d-btn" id="nudgeStepBtn" type="button" style="padding:2px 8px; font-size:10.5px;">1cm</button></span>
+            <div class="nudge-btns">
+              <button class="nudge-btn" data-nudge="left" type="button" aria-label="왼쪽">←</button>
+              <button class="nudge-btn" data-nudge="up" type="button" aria-label="위쪽">↑</button>
+              <button class="nudge-btn" data-nudge="down" type="button" aria-label="아래쪽">↓</button>
+              <button class="nudge-btn" data-nudge="right" type="button" aria-label="오른쪽">→</button>
+            </div>
+          </div>
+          <div class="inspector-btns">
+            <button class="btn-sm" id="btnRotate" type="button">↻ 90° 회전</button>
+            <button class="btn-sm" id="btnEditSize" type="button">📏 크기 수정</button>
+            <button class="btn-sm" id="btnDuplicate" type="button">복제</button>
+            <button class="btn-sm danger" id="btnDelete" type="button">삭제</button>
+          </div>
+        </div>
+        <p class="inspector-hint" id="selHint">방 사진 속 가구를 톡 누르면 선택돼요. 두 손가락이나 + 버튼으로 확대해 1cm 단위로 옮겨 보세요.</p>
+      </div>
+    </section>
+
+    <section class="panel-card">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="furn" type="button"><span class="tab-ico">🛋️</span><span>가구</span></button>
+        <button class="tab-btn" data-tab="room" type="button"><span class="tab-ico">📐</span><span>방·문</span></button>
+        <button class="tab-btn" data-tab="colors" type="button"><span class="tab-ico">🎨</span><span>색깔</span></button>
+        <button class="tab-btn" data-tab="styles" type="button"><span class="tab-ico">✨</span><span>스타일</span></button>
+        <button class="tab-btn" data-tab="show" type="button"><span class="tab-ico">📸</span><span>앨범</span></button>
+      </div>
+
+      <!-- Tab 1: 가구 추가 -->
+      <div class="tab-pane active" id="pane-furn">
+        <div>
+          <p class="sec-title">자주 쓰는 가구 바로 넣기</p>
+          <div class="preset-grid" id="presetGrid"></div>
+        </div>
+
+        <div class="form-box">
+          <p class="sec-title" style="margin:0;">내 가구 치수 직접 입력</p>
+          <div class="row-3">
+            <label class="field">이름
+              <input type="text" id="newName" placeholder="예: 화장대" maxlength="14" />
+            </label>
+            <label class="field">가로(cm)
+              <input type="number" id="newW" value="100" min="20" max="500" inputmode="numeric" />
+            </label>
+            <label class="field">세로(cm)
+              <input type="number" id="newD" value="50" min="20" max="500" inputmode="numeric" />
+            </label>
+          </div>
+          <div class="row-2">
+            <label class="field">모양
+              <select id="newShape">
+                <option value="rect">사각형</option>
+                <option value="circle">원형</option>
+                <option value="rug">러그(바닥 깔개)</option>
+              </select>
+            </label>
+            <label class="field">색깔
+              <select id="newColor"></select>
+            </label>
+          </div>
+          <button class="btn-sm primary" id="addCustomBtn" type="button">+ 방에 놓기</button>
+        </div>
+      </div>
+
+      <!-- Tab 2: 방 크기 · 방문 · 창문 -->
+      <div class="tab-pane" id="pane-room">
+        <div class="form-box">
+          <p class="sec-title" style="margin:0;">방 크기 치수 (cm)</p>
+          <div class="row-2">
+            <label class="field">가로(cm)
+              <input type="number" id="roomWInput" min="150" max="1000" step="5" inputmode="numeric" />
+            </label>
+            <label class="field">세로(cm)
+              <input type="number" id="roomDInput" min="150" max="1000" step="5" inputmode="numeric" />
+            </label>
+          </div>
+          <button class="btn-sm primary" id="applyRoomBtn" type="button">방 치수 적용</button>
+        </div>
+
+        <div class="form-box">
+          <p class="sec-title" style="margin:0;">방문 · 창문 추가하기</p>
+          <div class="row-2">
+            <label class="field">종류
+              <select id="opType">
+                <option value="door">🚪 방문</option>
+                <option value="window">🪟 창문</option>
+              </select>
+            </label>
+            <label class="field">어느 벽
+              <select id="opWall">
+                <option value="top">위쪽 벽 (뒤·오른쪽)</option>
+                <option value="left">왼쪽 벽 (뒤·왼쪽)</option>
+                <option value="bottom">아래쪽 벽 (앞·왼쪽)</option>
+                <option value="right">오른쪽 벽 (앞·오른쪽)</option>
+              </select>
+            </label>
+          </div>
+          <div class="row-2">
+            <label class="field">너비(cm)
+              <input type="number" id="opWidth" value="90" min="40" max="400" step="5" inputmode="numeric" />
+            </label>
+            <label class="field">벽 끝에서 거리(cm)
+              <input type="number" id="opOffset" value="20" min="0" max="800" step="5" inputmode="numeric" />
+            </label>
+          </div>
+          <button class="btn-sm primary" id="addOpeningBtn" type="button">+ 문/창문 추가</button>
+        </div>
+
+        <div>
+          <p class="sec-title">현재 문 · 창문 목록</p>
+          <div id="openingsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+      </div>
+
+      <!-- Tab 3: 방 색깔 -->
+      <div class="tab-pane" id="pane-colors">
+        <div class="form-box">
+          <p class="sec-title" style="margin:0;">바닥 색깔 / 재질</p>
+          <div class="swatches" id="floorSwatches"></div>
+        </div>
+
+        <div class="form-box">
+          <p class="sec-title" style="margin:0;">벽지 색깔</p>
+          <div class="swatches" id="wallSwatches"></div>
+        </div>
+
+        <p class="hint-line">
+          가구 색깔을 바꾸려면 방 사진에서 가구를 톡 누르고, 선택된 가구 아래 색깔 동그라미를 골라 보세요.
+        </p>
+      </div>
+
+      <!-- Tab 4: 추천 스타일 -->
+      <div class="tab-pane" id="pane-styles">
+        <div id="stylesList" style="display:flex; flex-direction:column; gap:10px;"></div>
+      </div>
+
+      <!-- Tab 5: 내 방 앨범 (이 기기에만 저장 · 서버 전송 없음) -->
+      <div class="tab-pane" id="pane-show">
+        <div class="form-box">
+          <p class="sec-title" style="margin:0;">내 방 앨범</p>
+          <p class="hint-line">
+            꾸민 방을 이 기기에만 기록해 두고, 이미지(PNG)로 저장하거나 공유할 수 있어요.
+            기록과 닉네임은 외부 서버로 전송되지 않고 이 기기 안에만 보관돼요.
+          </p>
+          <div class="row-2">
+            <label class="field">닉네임
+              <input type="text" id="postAuthor" placeholder="닉네임 입력 (최대 12자)" maxlength="12" value="" />
+            </label>
+            <label class="field">한 줄 소개
+              <input type="text" id="postCaption" placeholder="예: 햇살 잘 드는 우드 침실!" maxlength="40" />
+            </label>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn-sm primary" id="publishPostBtn" type="button" style="flex:1;">💾 이 기기에 기록 저장</button>
+            <button class="btn-sm" id="exportPngBtn" type="button">🖼️ 이미지로 저장·공유</button>
+          </div>
+        </div>
+
+        <div>
+          <p class="sec-title">내 방 기록 <span style="font-weight:500; font-size:11px; color:var(--text-muted);">· 이 기기에만 저장</span></p>
+          <div id="galleryList" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 크기 수정 모달 -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal">
+      <h3>가구 크기·이름 수정</h3>
+      <label class="field">이름
+        <input type="text" id="editName" maxlength="14" />
+      </label>
+      <div class="row-2">
+        <label class="field">가로(cm)
+          <input type="number" id="editW" min="20" max="500" inputmode="numeric" />
+        </label>
+        <label class="field">세로(cm)
+          <input type="number" id="editD" min="20" max="500" inputmode="numeric" />
+        </label>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:4px;">
+        <button class="btn-sm" id="editCancel" type="button">취소</button>
+        <button class="btn-sm primary" id="editSave" type="button">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 처음 진입 닉네임 설정 모달 -->
+  <div class="modal-backdrop" id="nicknameModal" role="dialog" aria-modal="true" aria-labelledby="nickModalTitle">
+    <div class="modal">
+      <h3 id="nickModalTitle">환영해요! 닉네임을 정해 주세요</h3>
+      <p style="margin:0; font-size:12.5px; color:var(--text-muted); line-height:1.5;">
+        처음 시작할 때 정한 닉네임은 내 방 앨범 기록에 표시돼요. 언제든 앨범 탭에서 바꿀 수 있고, 닉네임과 방 기록은 이 기기에만 저장돼요.
+      </p>
+      <label class="field">닉네임
+        <input type="text" id="onboardingNick" placeholder="예: 햇살원룸" maxlength="12" autocomplete="off" />
+      </label>
+      <p id="onboardingNickErr" style="margin:-4px 0 0; font-size:11.5px; color:#C2412D; display:none;">닉네임을 한 글자 이상 입력해 주세요.</p>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:4px;">
+        <button class="btn-sm" id="onboardingSkipBtn" type="button">나중에</button>
+        <button class="btn-sm primary" id="onboardingSaveBtn" type="button">시작하기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const FURN_COLORS = [
+        { name: '웜 화이트', hex: '#F7F5F0', text: '#24211E' },
+        { name: '내추럴 오크', hex: '#D8B384', text: '#24211E' },
+        { name: '딥 월넛', hex: '#6E4C36', text: '#FFFFFF' },
+        { name: '샌드 베이지', hex: '#E4D8C8', text: '#24211E' },
+        { name: '세이지 그린', hex: '#8FA893', text: '#FFFFFF' },
+        { name: '더스티 블루', hex: '#7A96AB', text: '#FFFFFF' },
+        { name: '머스타드', hex: '#DDA448', text: '#24211E' },
+        { name: '테라코타', hex: '#C86D44', text: '#FFFFFF' },
+        { name: '라벤더 그레이', hex: '#B9B1C8', text: '#24211E' },
+        { name: '모던 차콜', hex: '#38383A', text: '#FFFFFF' }
+      ];
+
+      const FLOOR_COLORS = [
+        { name: '내추럴 오크 마루', hex: '#E6CFAF' },
+        { name: '화이트 오크', hex: '#EFE5D5' },
+        { name: '월넛 마루', hex: '#9C7352' },
+        { name: '웜 베이지 타일', hex: '#E3DDD3' },
+        { name: '라이트 그레이', hex: '#D4D6D8' },
+        { name: '모던 차콜', hex: '#4B4C4F' }
+      ];
+
+      const WALL_COLORS = [
+        { name: '퓨어 화이트', hex: '#F8F7F4' },
+        { name: '웜 아이보리', hex: '#EFECE3' },
+        { name: '버터 크림', hex: '#F4EAC8' },
+        { name: '세이지 벽지', hex: '#DCE5DC' },
+        { name: '스카이 그레이', hex: '#DCE4EC' },
+        { name: '웜 그레이', hex: '#B7B2AA' }
+      ];
+
+      const PRESETS = [
+        { name: '싱글 침대', w: 100, d: 200, shape: 'rect', color: '#E4D8C8' },
+        { name: '퀸 침대', w: 160, d: 210, shape: 'rect', color: '#E4D8C8' },
+        { name: '책상', w: 120, d: 60, shape: 'rect', color: '#D8B384' },
+        { name: '의자', w: 55, d: 55, shape: 'circle', color: '#38383A' },
+        { name: '옷장', w: 100, d: 60, shape: 'rect', color: '#F7F5F0' },
+        { name: '서랍장', w: 80, d: 45, shape: 'rect', color: '#D8B384' },
+        { name: '화장대', w: 80, d: 40, shape: 'rect', color: '#F7F5F0' },
+        { name: '2인 소파', w: 150, d: 80, shape: 'rect', color: '#8FA893' },
+        { name: '책장', w: 80, d: 30, shape: 'rect', color: '#6E4C36' },
+        { name: '러그', w: 160, d: 230, shape: 'rug', color: '#E4D8C8' },
+        { name: '협탁', w: 45, d: 45, shape: 'rect', color: '#D8B384' },
+        { name: '화분', w: 35, d: 35, shape: 'circle', color: '#8FA893' }
+      ];
+
+      const STYLES = [
+        {
+          id: 'natural',
+          name: '따뜻한 우드 내추럴',
+          desc: '원목 톤과 베이지·세이지가 어우러진 가장 편안한 데일리 방',
+          floor: '#E6CFAF',
+          wall: '#EFECE3',
+          palette: ['#E6CFAF', '#EFECE3', '#D8B384', '#E4D8C8', '#8FA893'],
+          buildLayout: (W, D) => [
+            { name: '퀸 침대', w: Math.min(160, W - 40), d: 205, x: 15, y: 15, rot: 0, color: '#E4D8C8', shape: 'rect' },
+            { name: '협탁', w: 45, d: 45, x: Math.min(W - 60, 185), y: 15, rot: 0, color: '#D8B384', shape: 'rect' },
+            { name: '책상', w: Math.min(120, W - 40), d: 60, x: Math.max(15, W - 135), y: Math.max(80, D - 170), rot: 0, color: '#D8B384', shape: 'rect' },
+            { name: '의자', w: 55, d: 55, x: Math.max(20, W - 105), y: Math.max(145, D - 105), rot: 0, color: '#F7F5F0', shape: 'circle' },
+            { name: '화분', w: 35, d: 35, x: 15, y: Math.max(230, D - 55), rot: 0, color: '#8FA893', shape: 'circle' }
+          ]
+        },
+        {
+          id: 'modern',
+          name: '모던 화이트 & 그레이',
+          desc: '군더더기 없이 깔끔하고 넓어 보이는 미니멀 화이트 무드',
+          floor: '#EFE5D5',
+          wall: '#F8F7F4',
+          palette: ['#F8F7F4', '#EFE5D5', '#F7F5F0', '#38383A', '#D4D6D8'],
+          buildLayout: (W, D) => [
+            { name: '싱글 침대', w: 105, d: 200, x: 15, y: 15, rot: 0, color: '#F7F5F0', shape: 'rect' },
+            { name: '러그', w: 140, d: 190, x: 135, y: 80, rot: 0, color: '#E4D8C8', shape: 'rug' },
+            { name: '책상', w: 120, d: 60, x: Math.max(130, W - 135), y: 15, rot: 0, color: '#F7F5F0', shape: 'rect' },
+            { name: '의자', w: 55, d: 55, x: Math.max(160, W - 102), y: 85, rot: 0, color: '#38383A', shape: 'circle' },
+            { name: '옷장', w: 100, d: 60, x: 15, y: Math.max(225, D - 75), rot: 0, color: '#F7F5F0', shape: 'rect' }
+          ]
+        },
+        {
+          id: 'midcentury',
+          name: '미드센추리 모던',
+          desc: '짙은 월넛 우드에 머스타드·테라코타 컬러로 포인트를 준 감각적 공간',
+          floor: '#9C7352',
+          wall: '#EFECE3',
+          palette: ['#9C7352', '#6E4C36', '#DDA448', '#C86D44', '#F7F5F0'],
+          buildLayout: (W, D) => [
+            { name: '2인 소파', w: Math.min(150, W - 40), d: 80, x: 15, y: 15, rot: 0, color: '#C86D44', shape: 'rect' },
+            { name: '러그', w: 160, d: 130, x: 25, y: 105, rot: 0, color: '#F7F5F0', shape: 'rug' },
+            { name: '책장', w: 90, d: 35, x: Math.max(180, W - 105), y: 15, rot: 0, color: '#6E4C36', shape: 'rect' },
+            { name: '싱글 침대', w: 105, d: 200, x: Math.max(130, W - 120), y: Math.max(65, D - 215), rot: 0, color: '#DDA448', shape: 'rect' }
+          ]
+        },
+        {
+          id: 'cozy',
+          name: '코지 버터 & 파스텔',
+          desc: '포근한 버터 벽지에 라벤더·세이지가 더해진 아늑한 휴식 공간',
+          floor: '#EFE5D5',
+          wall: '#F4EAC8',
+          palette: ['#F4EAC8', '#EFE5D5', '#B9B1C8', '#8FA893', '#F7F5F0'],
+          buildLayout: (W, D) => [
+            { name: '퀸 침대', w: Math.min(155, W - 40), d: 205, x: 15, y: 15, rot: 0, color: '#B9B1C8', shape: 'rect' },
+            { name: '화장대', w: 80, d: 40, x: Math.max(180, W - 95), y: 15, rot: 0, color: '#F7F5F0', shape: 'rect' },
+            { name: '의자', w: 48, d: 48, x: Math.max(195, W - 80), y: 65, rot: 0, color: '#8FA893', shape: 'circle' },
+            { name: '러그', w: 150, d: 150, x: Math.max(20, (W - 150) / 2), y: Math.max(225, D - 170), rot: 0, color: '#F7F5F0', shape: 'rug' }
+          ]
+        },
+        {
+          id: 'hotel',
+          name: '시크 호텔 무드',
+          desc: '차분한 웜그레이 벽과 차콜·월넛 가구로 정돈된 호텔형 침실',
+          floor: '#4B4C4F',
+          wall: '#B7B2AA',
+          palette: ['#4B4C4F', '#B7B2AA', '#6E4C36', '#38383A', '#E4D8C8'],
+          buildLayout: (W, D) => [
+            { name: '퀸 침대', w: Math.min(160, W - 80), d: 210, x: Math.max(15, Math.round((W - 160) / 2)), y: 15, rot: 0, color: '#E4D8C8', shape: 'rect' },
+            { name: '협탁', w: 45, d: 45, x: Math.max(10, Math.round((W - 160) / 2) - 52), y: 15, rot: 0, color: '#6E4C36', shape: 'rect' },
+            { name: '협탁', w: 45, d: 45, x: Math.min(W - 55, Math.round((W + 160) / 2) + 7), y: 15, rot: 0, color: '#6E4C36', shape: 'rect' },
+            { name: '서랍장', w: 100, d: 45, x: 15, y: Math.max(235, D - 60), rot: 0, color: '#38383A', shape: 'rect' }
+          ]
+        }
+      ];
+
+      // Storage helpers (key per item, save only on user action)
+      const KEY_ROOM = 'myroom_room';
+      const KEY_OPENINGS = 'myroom_openings';
+      const KEY_IDS = 'myroom_item_ids';
+      const keyItem = (id) => 'myroom_item_' + id;
+      const KEY_POST_IDS = 'myroom_post_ids';
+      const keyPost = (id) => 'myroom_post_' + id;
+      const KEY_NICKNAME = 'myroom_nickname';
+
+      const SAMPLE_POSTS = [
+        {
+          id: 'sample1',
+          author: '예시 배치 · 화이트 우드 원룸',
+          caption: '3.6평 원룸에 창가 책상과 싱글 침대, 옷장을 놓은 예시 배치예요.',
+          isSample: true,
+          room: { width: 320, depth: 370, floorColor: '#EFE5D5', wallColor: '#F8F7F4', styleName: '모던 화이트 & 그레이' },
+          items: [
+            { name: '싱글 침대', w: 105, d: 200, x: 15, y: 15, rot: 0, color: '#F7F5F0', shape: 'rect' },
+            { name: '러그', w: 140, d: 170, x: 140, y: 110, rot: 0, color: '#E4D8C8', shape: 'rug' },
+            { name: '책상', w: 120, d: 60, x: 185, y: 15, rot: 0, color: '#D8B384', shape: 'rect' },
+            { name: '의자', w: 55, d: 55, x: 215, y: 85, rot: 0, color: '#38383A', shape: 'circle' },
+            { name: '옷장', w: 100, d: 60, x: 15, y: 295, rot: 0, color: '#F7F5F0', shape: 'rect' }
+          ]
+        },
+        {
+          id: 'sample2',
+          author: '예시 배치 · 미드센추리 작업실',
+          caption: '월넛 바닥에 테라코타 2인 소파로 포인트를 준 4평 작업실 예시 배치예요.',
+          isSample: true,
+          room: { width: 360, depth: 360, floorColor: '#9C7352', wallColor: '#EFECE3', styleName: '미드센추리 모던' },
+          items: [
+            { name: '2인 소파', w: 150, d: 80, x: 20, y: 20, rot: 0, color: '#C86D44', shape: 'rect' },
+            { name: '러그', w: 160, d: 120, x: 30, y: 115, rot: 0, color: '#F7F5F0', shape: 'rug' },
+            { name: '책장', w: 100, d: 35, x: 240, y: 20, rot: 0, color: '#6E4C36', shape: 'rect' },
+            { name: '싱글 침대', w: 105, d: 200, x: 240, y: 140, rot: 0, color: '#DDA448', shape: 'rect' }
+          ]
+        }
+      ];
+
+      let posts = [];
+
+      let room = {
+        width: 340,
+        depth: 380,
+        floorColor: '#E6CFAF',
+        wallColor: '#EFECE3',
+        styleName: '따뜻한 우드 내추럴'
+      };
+
+      let openings = [
+        { id: 'op1', type: 'door', wall: 'bottom', offset: 20, width: 90 },
+        { id: 'op2', type: 'window', wall: 'top', offset: 90, width: 160 }
+      ];
+
+      let items = [
+        { id: 'f1', name: '퀸 침대', w: 160, d: 210, x: 15, y: 15, rot: 0, color: '#E4D8C8', shape: 'rect' },
+        { id: 'f2', name: '책상', w: 120, d: 60, x: 205, y: 180, rot: 0, color: '#D8B384', shape: 'rect' },
+        { id: 'f3', name: '의자', w: 55, d: 55, x: 235, y: 245, rot: 0, color: '#38383A', shape: 'circle' },
+        { id: 'f4', name: '옷장', w: 100, d: 60, x: 225, y: 15, rot: 0, color: '#F7F5F0', shape: 'rect' }
+      ];
+
+      let selectedId = null;
+      let snap5cm = true;
+      let undoStack = [];
+      let currentScale = 0.5;
+      let viewZoom = 1;
+      let panX = 0;
+      let panY = 0;
+      let viewMode = '2d'; // '2d' | '3d'
+      let nudgeStep = 1;
+
+      // ---------- 2.5D isometric geometry (1 unit = 1 cm) ----------
+      const KX = Math.cos(Math.PI / 6);
+      const KY = 0.5;
+      const WALL_H = 215;
+      const WALL_T = 10;
+      const BASE_H = 14;
+      const BASE_OUT = 8;
+      const DOOR_H = 205;
+      const WIN_SILL = 96;
+      const WIN_TOP = 200;
+
+      function iso(x, y, z) {
+        return { x: (x - y) * KX, y: (x + y) * KY - (z || 0) };
+      }
+
+      function ptStr(pts) {
+        return pts.map((q) => {
+          const i = iso(q[0], q[1], q[2] || 0);
+          return i.x.toFixed(2) + ',' + i.y.toFixed(2);
+        }).join(' ');
+      }
+
+      function polyMarkup(pts, attrs) {
+        return '<polygon points="' + ptStr(pts) + '" ' + attrs + '/>';
+      }
+
+      function lineMarkup(a, b, attrs) {
+        const p1 = iso(a[0], a[1], a[2] || 0);
+        const p2 = iso(b[0], b[1], b[2] || 0);
+        return '<line x1="' + p1.x.toFixed(2) + '" y1="' + p1.y.toFixed(2) + '" x2="' + p2.x.toFixed(2) + '" y2="' + p2.y.toFixed(2) + '" ' + attrs + '/>';
+      }
+
+      function hexToRgb(hex) {
+        let h = String(hex == null ? '' : hex).replace('#', '').trim();
+        if (h.length === 3) h = h.split('').map((ch) => ch + ch).join('');
+        if (h.length !== 6 || /[^0-9a-f]/i.test(h)) return { r: 200, g: 190, b: 180 };
+        return {
+          r: parseInt(h.slice(0, 2), 16),
+          g: parseInt(h.slice(2, 4), 16),
+          b: parseInt(h.slice(4, 6), 16)
+        };
+      }
+
+      function rgbToHex(r, g, b) {
+        const f = (v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+        return '#' + f(r) + f(g) + f(b);
+      }
+
+      function shade(hex, amt) {
+        const c = hexToRgb(hex);
+        const target = amt < 0 ? 0 : 255;
+        const t = Math.abs(amt);
+        return rgbToHex(c.r + (target - c.r) * t, c.g + (target - c.g) * t, c.b + (target - c.b) * t);
+      }
+
+      function mixHex(a, b, t) {
+        const ca = hexToRgb(a);
+        const cb = hexToRgb(b);
+        return rgbToHex(ca.r + (cb.r - ca.r) * t, ca.g + (cb.g - ca.g) * t, ca.b + (cb.b - ca.b) * t);
+      }
+
+      // ---------- Storage (unchanged keys and formats) ----------
+      function loadSaved() {
+        try {
+          const r = localStorage.getItem(KEY_ROOM);
+          if (r) room = { ...room, ...JSON.parse(r) };
+
+          const ops = localStorage.getItem(KEY_OPENINGS);
+          if (ops) openings = JSON.parse(ops);
+
+          const idsRaw = localStorage.getItem(KEY_IDS);
+          if (idsRaw) {
+            const ids = JSON.parse(idsRaw);
+            const loaded = [];
+            ids.forEach((id) => {
+              const raw = localStorage.getItem(keyItem(id));
+              if (raw) loaded.push(JSON.parse(raw));
+            });
+            items = loaded;
+          }
+
+          const pIdsRaw = localStorage.getItem(KEY_POST_IDS);
+          if (pIdsRaw) {
+            const pIds = JSON.parse(pIdsRaw);
+            const loadedPosts = [];
+            pIds.forEach((pid) => {
+              const raw = localStorage.getItem(keyPost(pid));
+              if (raw) loadedPosts.push(JSON.parse(raw));
+            });
+            posts = [...loadedPosts, ...SAMPLE_POSTS];
+          } else {
+            posts = [...SAMPLE_POSTS];
+          }
+        } catch (e) {
+          posts = [...SAMPLE_POSTS];
+        }
+      }
+
+      function savePostList() {
+        try {
+          const userPosts = posts.filter((p) => !p.isSample);
+          const prevIds = JSON.parse(localStorage.getItem(KEY_POST_IDS) || '[]');
+          const newIds = userPosts.map((p) => p.id);
+          prevIds.forEach((pid) => {
+            if (!newIds.includes(pid)) localStorage.removeItem(keyPost(pid));
+          });
+          localStorage.setItem(KEY_POST_IDS, JSON.stringify(newIds));
+          userPosts.forEach((p) => localStorage.setItem(keyPost(p.id), JSON.stringify(p)));
+        } catch (e) {}
+      }
+
+      function saveRoom() {
+        try { localStorage.setItem(KEY_ROOM, JSON.stringify(room)); } catch (e) {}
+      }
+      function saveOpenings() {
+        try { localStorage.setItem(KEY_OPENINGS, JSON.stringify(openings)); } catch (e) {}
+      }
+      function saveItem(item) {
+        try { localStorage.setItem(keyItem(item.id), JSON.stringify(item)); } catch (e) {}
+      }
+      function saveAllItems() {
+        try {
+          const prevIds = JSON.parse(localStorage.getItem(KEY_IDS) || '[]');
+          const newIds = items.map((i) => i.id);
+          prevIds.forEach((pid) => {
+            if (!newIds.includes(pid)) localStorage.removeItem(keyItem(pid));
+          });
+          localStorage.setItem(KEY_IDS, JSON.stringify(newIds));
+          items.forEach(saveItem);
+        } catch (e) {}
+      }
+
+      function pushUndo() {
+        undoStack.push(JSON.stringify({ room, openings, items }));
+        if (undoStack.length > 20) undoStack.shift();
+        document.getElementById('undoBtn').disabled = undoStack.length === 0;
+      }
+
+      function uid(prefix) {
+        return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      }
+
+      function effectiveSize(item) {
+        return item.rot % 180 === 0 ? { w: item.w, d: item.d } : { w: item.d, d: item.w };
+      }
+
+      function rectsOverlap(a, b) {
+        return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.d && a.y + a.d > b.y;
+      }
+
+      function getCollisions() {
+        const bad = new Set();
+        const solid = items.filter((i) => i.shape !== 'rug');
+        solid.forEach((a) => {
+          const sa = effectiveSize(a);
+          if (a.x < 0 || a.y < 0 || a.x + sa.w > room.width || a.y + sa.d > room.depth) {
+            bad.add(a.id);
+          }
+          solid.forEach((b) => {
+            if (a.id === b.id) return;
+            const sb = effectiveSize(b);
+            if (rectsOverlap({ x: a.x, y: a.y, w: sa.w, d: sa.d }, { x: b.x, y: b.y, w: sb.w, d: sb.d })) {
+              bad.add(a.id);
+              bad.add(b.id);
+            }
+          });
+        });
+        return bad;
+      }
+
+      function colorObjFor(hex) {
+        return FURN_COLORS.find((c) => c.hex.toLowerCase() === String(hex).toLowerCase()) || { hex, text: '#24211E' };
+      }
+
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, (ch) => (
+          { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
+        ));
+      }
+
+      const darkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+      function isDark() {
+        return !!(darkMq && darkMq.matches);
+      }
+
+      // ---------- Furniture heights ----------
+      const HEIGHT_RULES = [
+        [/옷장/, 200],
+        [/냉장고/, 185],
+        [/책장/, 178],
+        [/행거/, 170],
+        [/조명|스탠드/, 150],
+        [/수납장/, 120],
+        [/선반/, 110],
+        [/의자/, 88],
+        [/소파/, 80],
+        [/화장대/, 78],
+        [/서랍장/, 76],
+        [/책상/, 74],
+        [/테이블|식탁/, 74],
+        [/협탁/, 52],
+        [/화분|식물|플랜트/, 46],
+        [/침대/, 48]
+      ];
+
+      function heightFor(item) {
+        if (item.shape === 'rug') return 0;
+        const name = item.name || '';
+        for (let i = 0; i < HEIGHT_RULES.length; i++) {
+          if (HEIGHT_RULES[i][0].test(name)) return HEIGHT_RULES[i][1];
+        }
+        return 62;
+      }
+
+      function itemDepth(it) {
+        const sz = effectiveSize(it);
+        return it.x + sz.w / 2 + it.y + sz.d / 2;
+      }
+
+      function sceneBounds(pRoom) {
+        const W = pRoom.width;
+        const D = pRoom.depth;
+        const minX = (-WALL_T - D - BASE_OUT) * KX - 12;
+        const maxX = (W + BASE_OUT + WALL_T) * KX + 12;
+        const minY = -WALL_H - 12;
+        const maxY = (W + D + 2 * BASE_OUT + 2 * WALL_T) * KY + BASE_H + 22;
+        return { minX, minY, w: maxX - minX, h: maxY - minY };
+      }
+
+      function clampSpan(op, len) {
+        const w = Math.max(10, Math.min(op.width || 90, len));
+        const a = Math.max(0, Math.min(len - w, op.offset || 0));
+        return { a, b: a + w, w };
+      }
+
+      function wiso(wall, u, z) {
+        return wall === 'top' ? iso(u, 0, z) : iso(0, u, z);
+      }
+
+      function wquad(wall, u1, u2, z1, z2) {
+        const wpt = (u, z) => (wall === 'top' ? [u, 0, z] : [0, u, z]);
+        return [wpt(u1, z1), wpt(u2, z1), wpt(u2, z2), wpt(u1, z2)];
+      }
+
+      function cubeIcon(hex) {
+        return '<svg class="p-ico" viewBox="0 0 32 32" aria-hidden="true">' +
+          '<path d="M16 3 L29 10.5 L16 18 L3 10.5 Z" fill="' + shade(hex, 0.3) + '"/>' +
+          '<path d="M3 10.5 L16 18 L16 30 L3 22.5 Z" fill="' + shade(hex, -0.1) + '"/>' +
+          '<path d="M29 10.5 L16 18 L16 30 L29 22.5 Z" fill="' + shade(hex, -0.3) + '"/>' +
+          '</svg>';
+      }
+
+      // ---------- Scene builder (returns inner SVG markup for a room) ----------
+      function buildScene(pRoom, pItems, pOpenings, opts) {
+        opts = opts || {};
+        const id = opts.prefix || 'sc';
+        const W = pRoom.width;
+        const D = pRoom.depth;
+        const dark = !!opts.dark;
+        const selectedId = opts.selectedId || null;
+        const bad = opts.bad || new Set();
+        const wallC = pRoom.wallColor || '#EFECE3';
+        const floorC = pRoom.floorColor || '#E6CFAF';
+
+        const defs = [];
+        let out = '';
+
+        // ----- defs -----
+        defs.push('<filter id="' + id + '-blur" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="5"/></filter>');
+        defs.push('<linearGradient id="' + id + '-wt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + shade(wallC, 0.05) + '"/><stop offset="1" stop-color="' + shade(wallC, -0.12) + '"/></linearGradient>');
+        defs.push('<linearGradient id="' + id + '-wl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + shade(wallC, 0.14) + '"/><stop offset="1" stop-color="' + shade(wallC, -0.03) + '"/></linearGradient>');
+
+        const ft1 = iso(0, 0), ft2 = iso(0, 46), fl1 = iso(0, 0), fl2 = iso(46, 0);
+        defs.push('<linearGradient id="' + id + '-fst" gradientUnits="userSpaceOnUse" x1="' + ft1.x.toFixed(1) + '" y1="' + ft1.y.toFixed(1) + '" x2="' + ft2.x.toFixed(1) + '" y2="' + ft2.y.toFixed(1) + '"><stop offset="0" stop-color="rgba(46,24,8,0.22)"/><stop offset="1" stop-color="rgba(46,24,8,0)"/></linearGradient>');
+        defs.push('<linearGradient id="' + id + '-fsl" gradientUnits="userSpaceOnUse" x1="' + fl1.x.toFixed(1) + '" y1="' + fl1.y.toFixed(1) + '" x2="' + fl2.x.toFixed(1) + '" y2="' + fl2.y.toFixed(1) + '"><stop offset="0" stop-color="rgba(46,24,8,0.16)"/><stop offset="1" stop-color="rgba(46,24,8,0)"/></linearGradient>');
+        defs.push('<clipPath id="' + id + '-floor"><polygon points="' + ptStr([[0, 0], [W, 0], [W, D], [0, D]]) + '"/></clipPath>');
+
+        const glassTop = dark ? '#22304A' : '#BEE0F0';
+        const glassBot = dark ? '#4C6284' : '#FBF3DE';
+        defs.push('<linearGradient id="' + id + '-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + glassTop + '"/><stop offset="1" stop-color="' + glassBot + '"/></linearGradient>');
+        const doorA = dark ? shade('#C79563', -0.16) : '#C79563';
+        const doorB = dark ? shade('#A97B50', -0.16) : '#A97B50';
+        defs.push('<linearGradient id="' + id + '-door" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + doorA + '"/><stop offset="1" stop-color="' + doorB + '"/></linearGradient>');
+
+        // ----- plinth / diorama base -----
+        const pX1 = -WALL_T, pY1 = -WALL_T, pX2 = W + BASE_OUT, pY2 = D + BASE_OUT;
+        out += polyMarkup([[pX1, pY1, 0], [pX2, pY1, 0], [pX2, pY2, 0], [pX1, pY2, 0]], 'fill="#C99A6C"');
+        out += polyMarkup([[pX2, pY1, 0], [pX2, pY2, 0], [pX2, pY2, -BASE_H], [pX2, pY1, -BASE_H]], 'fill="#8C603C"');
+        out += polyMarkup([[pX1, pY2, 0], [pX2, pY2, 0], [pX2, pY2, -BASE_H], [pX1, pY2, -BASE_H]], 'fill="#A97B52"');
+
+        // ----- floor -----
+        out += polyMarkup([[0, 0, 0], [W, 0, 0], [W, D, 0], [0, D, 0]], 'fill="' + floorC + '"');
+        let planks = '';
+        for (let py = 32; py < D; py += 32) {
+          planks += lineMarkup([0, py, 0], [W, py, 0], 'stroke="rgba(50,25,8,0.10)" stroke-width="1.3"');
+        }
+        out += '<g clip-path="url(#' + id + '-floor)">' + planks;
+        out += polyMarkup([[0, 0, 0], [W, 0, 0], [W, 46, 0], [0, 46, 0]], 'fill="url(#' + id + '-fst)"');
+        out += polyMarkup([[0, 0, 0], [46, 0, 0], [46, D, 0], [0, D, 0]], 'fill="url(#' + id + '-fsl)"');
+        out += '</g>';
+        out += polyMarkup([[0, 0, 0], [W, 0, 0], [W, D, 0], [0, D, 0]], 'fill="none" stroke="rgba(70,40,18,0.30)" stroke-width="1.6"');
+
+        // ----- rugs (flat, under light & furniture) -----
+        function rugMarkup(item) {
+          const sz = effectiveSize(item);
+          const x1 = item.x, y1 = item.y, x2 = item.x + sz.w, y2 = item.y + sz.d;
+          const c = item.color || '#E4D8C8';
+          const isSel = item.id === selectedId;
+          let m = '<g class="furn rug-item' + (isSel ? ' selected' : '') + '" data-id="' + item.id + '">';
+          m += polyMarkup([[x1 - 3, y1 - 3, 0.1], [x2 + 5, y1 - 3, 0.1], [x2 + 5, y2 + 5, 0.1], [x1 - 3, y2 + 5, 0.1]], 'fill="rgba(50,25,8,0.18)" filter="url(#' + id + '-blur)"');
+          m += '<polygon class="rug-shape" points="' + ptStr([[x1, y1, 0.5], [x2, y1, 0.5], [x2, y2, 0.5], [x1, y2, 0.5]]) + '" fill="' + shade(c, 0.05) + '" stroke="' + shade(c, -0.24) + '" stroke-width="1.4"/>';
+          const ins = Math.min(14, Math.min(sz.w, sz.d) * 0.14);
+          m += '<polygon points="' + ptStr([[x1 + ins, y1 + ins, 0.6], [x2 - ins, y1 + ins, 0.6], [x2 - ins, y2 - ins, 0.6], [x1 + ins, y2 - ins, 0.6]]) + '" fill="none" stroke="' + shade(c, -0.2) + '" stroke-width="1.8" stroke-dasharray="9 6" opacity="0.7"/>';
+          if (isSel) {
+            m += '<polygon class="sel-ring" points="' + ptStr([[x1, y1, 0.5], [x2, y1, 0.5], [x2, y2, 0.5], [x1, y2, 0.5]]) + '"/>';
+          }
+          m += '</g>';
+          return m;
+        }
+
+        pItems.filter((it) => it.shape === 'rug').forEach((it) => {
+          out += rugMarkup(it);
+        });
+
+        // ----- sunbeam light from standing-wall windows (signature detail) -----
+        const beamNear = dark ? 'rgba(255,200,126,0.44)' : 'rgba(255,226,150,0.88)';
+        const beamMid = dark ? 'rgba(255,196,120,0.18)' : 'rgba(255,228,160,0.40)';
+        const beamFar = dark ? 'rgba(255,196,120,0)' : 'rgba(255,232,175,0)';
+        let beamCount = 0;
+        let beams = '';
+        let motes = '';
+        (pOpenings || []).forEach((op) => {
+          if (op.type !== 'window' || (op.wall !== 'top' && op.wall !== 'left')) return;
+          const horizontal = op.wall === 'top';
+          const len = horizontal ? W : D;
+          const sp = clampSpan(op, len);
+          const a = sp.a, b = sp.b, w = sp.w;
+          const L = Math.min((horizontal ? D : W) - 14, 140 + w * 0.3);
+          const skew = L * 0.34;
+          const panes = Math.max(2, Math.round(w / 52));
+          const step = w / panes;
+          const gap = 2.4;
+          const gNear = horizontal ? iso((a + b) / 2, 0) : iso(0, (a + b) / 2);
+          const gFar = horizontal ? iso((a + b) / 2 + skew, L) : iso(L, (a + b) / 2 + skew);
+          const gid = id + '-beam' + beamCount;
+          defs.push('<linearGradient id="' + gid + '" gradientUnits="userSpaceOnUse" x1="' + gNear.x.toFixed(1) + '" y1="' + gNear.y.toFixed(1) + '" x2="' + gFar.x.toFixed(1) + '" y2="' + gFar.y.toFixed(1) + '"><stop offset="0" stop-color="' + beamNear + '"/><stop offset="0.55" stop-color="' + beamMid + '"/><stop offset="1" stop-color="' + beamFar + '"/></linearGradient>');
+          let quads = '';
+          for (let i = 0; i < panes; i++) {
+            const pa = a + i * step + gap;
+            const pb = a + (i + 1) * step - gap;
+            if (pb <= pa) continue;
+            const q = horizontal
+              ? [[pa, 0, 0], [pb, 0, 0], [pb + skew, L, 0], [pa + skew, L, 0]]
+              : [[0, pa, 0], [0, pb, 0], [L, pb + skew, 0], [L, pa + skew, 0]];
+            quads += polyMarkup(q, 'fill="url(#' + gid + ')"');
+          }
+          if (opts.motes !== false) {
+            const mt = [0.22, 0.4, 0.56, 0.7, 0.84];
+            mt.forEach((t, i) => {
+              const f = (Math.abs(Math.sin(a * 0.7 + i * 2.3 + beamCount * 1.7)) * 0.8 + 0.1);
+              const px = a + w * f + skew * t;
+              const py = L * t;
+              const q = horizontal ? iso(px, py, 0) : iso(py, px, 0);
+              const r = 1.7 + (i % 3) * 0.5;
+              motes += '<circle class="mote" cx="' + q.x.toFixed(2) + '" cy="' + q.y.toFixed(2) + '" r="' + r + '" fill="rgba(255,248,222,0.9)" style="animation-delay:' + (i * 0.9 + beamCount * 0.5).toFixed(1) + 's"/>';
+            });
+          }
+          beams += '<g clip-path="url(#' + id + '-floor)">' + quads + '</g>';
+          beamCount++;
+        });
+        out += beams;
+        out += motes;
+
+        // ----- walls (back two standing walls) -----
+        out += polyMarkup([[0, 0, 0], [W, 0, 0], [W, 0, WALL_H], [0, 0, WALL_H]], 'fill="url(#' + id + '-wt)"');
+        out += polyMarkup([[0, 0, 0], [0, D, 0], [0, D, WALL_H], [0, 0, WALL_H]], 'fill="url(#' + id + '-wl)"');
+
+        // baseboards
+        out += polyMarkup([[0, 0, 0], [W, 0, 0], [W, 0, 9], [0, 0, 9]], 'fill="' + shade(floorC, -0.18) + '"');
+        out += polyMarkup([[0, 0, 0], [0, D, 0], [0, D, 9], [0, 0, 9]], 'fill="' + shade(floorC, -0.28) + '"');
+
+        // wall top caps + cut ends
+        out += polyMarkup([[0, -WALL_T, WALL_H], [W, -WALL_T, WALL_H], [W, 0, WALL_H], [0, 0, WALL_H]], 'fill="' + shade(wallC, 0.45) + '"');
+        out += polyMarkup([[-WALL_T, 0, WALL_H], [-WALL_T, D, WALL_H], [0, D, WALL_H], [0, 0, WALL_H]], 'fill="' + shade(wallC, 0.52) + '"');
+        out += polyMarkup([[W, 0, 0], [W, -WALL_T, 0], [W, -WALL_T, WALL_H], [W, 0, WALL_H]], 'fill="' + shade(wallC, -0.22) + '"');
+        out += polyMarkup([[0, D, 0], [-WALL_T, D, 0], [-WALL_T, D, WALL_H], [0, D, WALL_H]], 'fill="' + shade(wallC, -0.12) + '"');
+
+        // ----- openings -----
+        const frameC = '#F8F1E3';
+        const frameEdge = 'rgba(96,62,30,0.45)';
+
+        function windowMarkup(op) {
+          const wall = op.wall;
+          const len = wall === 'top' ? W : D;
+          const sp = clampSpan(op, len);
+          const a = sp.a, b = sp.b, w = sp.w;
+          let m = '';
+          m += polyMarkup(wquad(wall, a - 4, b + 4, WIN_SILL - 4, WIN_TOP + 4), 'fill="' + frameC + '" stroke="' + frameEdge + '" stroke-width="1.6"');
+          m += polyMarkup(wquad(wall, a, b, WIN_SILL, WIN_TOP), 'fill="url(#' + id + '-glass)"');
+          const sw = Math.max(6, w * 0.07);
+          m += polyMarkup([wisoPt(wall, a + w * 0.14, WIN_SILL), wisoPt(wall, a + w * 0.14 + sw, WIN_SILL), wisoPt(wall, a + w * 0.44 + sw, WIN_TOP), wisoPt(wall, a + w * 0.44, WIN_TOP)], 'fill="rgba(255,255,255,' + (dark ? 0.18 : 0.35) + ')"');
+          m += polyMarkup([wisoPt(wall, a + w * 0.52, WIN_SILL), wisoPt(wall, a + w * 0.52 + sw * 0.6, WIN_SILL), wisoPt(wall, a + w * 0.76 + sw * 0.6, WIN_TOP), wisoPt(wall, a + w * 0.76, WIN_TOP)], 'fill="rgba(255,255,255,' + (dark ? 0.12 : 0.24) + ')"');
+          const panes = Math.max(2, Math.round(w / 55));
+          for (let i = 1; i < panes; i++) {
+            const u = a + (w * i) / panes;
+            m += polyMarkup(wquad(wall, u - 2, u + 2, WIN_SILL, WIN_TOP), 'fill="' + frameC + '" stroke="' + frameEdge + '" stroke-width="1"');
+          }
+          const zm = (WIN_SILL + WIN_TOP) / 2;
+          m += polyMarkup(wquad(wall, a, b, zm - 2, zm + 2), 'fill="' + frameC + '" stroke="' + frameEdge + '" stroke-width="1"');
+          m += polyMarkup(wquad(wall, a - 4, b + 4, WIN_SILL - 4, WIN_TOP + 4), 'fill="none" stroke="' + frameEdge + '" stroke-width="2"');
+          const zs = WIN_SILL - 5;
+          if (wall === 'top') {
+            m += polyMarkup([[a - 6, 0, zs], [b + 6, 0, zs], [b + 6, 11, zs], [a - 6, 11, zs]], 'fill="' + shade(wallC, 0.42) + '" stroke="' + frameEdge + '" stroke-width="1"');
+            m += polyMarkup([[a - 6, 11, zs], [b + 6, 11, zs], [b + 6, 11, zs - 5], [a - 6, 11, zs - 5]], 'fill="' + shade(wallC, 0.05) + '"');
+          } else {
+            m += polyMarkup([[0, a - 6, zs], [11, a - 6, zs], [11, b + 6, zs], [0, b + 6, zs]], 'fill="' + shade(wallC, 0.5) + '" stroke="' + frameEdge + '" stroke-width="1"');
+            m += polyMarkup([[11, a - 6, zs], [11, b + 6, zs], [11, b + 6, zs - 5], [11, a - 6, zs - 5]], 'fill="' + shade(wallC, 0.02) + '"');
+          }
+          return m;
+        }
+
+        function wisoPt(wall, u, z) {
+          return wall === 'top' ? [u, 0, z] : [0, u, z];
+        }
+
+        function doorMarkup(op) {
+          const wall = op.wall;
+          const len = wall === 'top' ? W : D;
+          const sp = clampSpan(op, len);
+          const a = sp.a, b = sp.b, w = sp.w;
+          const doorFrame = shade('#B5845A', 0.08);
+          const edge = 'rgba(62,36,16,0.5)';
+          let m = '';
+          m += polyMarkup(wquad(wall, a - 5, b + 5, 0, DOOR_H + 5), 'fill="' + doorFrame + '" stroke="' + edge + '" stroke-width="1.6"');
+          m += polyMarkup(wquad(wall, a, b, 0, DOOR_H), 'fill="url(#' + id + '-door)"');
+          const mx = w * 0.17;
+          const panels = [[24, 98], [116, DOOR_H - 16]];
+          panels.forEach((pz) => {
+            m += polyMarkup(wquad(wall, a + mx, b - mx, pz[0], pz[1]), 'fill="' + shade('#C79563', -0.09) + '" stroke="rgba(70,40,16,0.42)" stroke-width="1.6"');
+            m += polyMarkup(wquad(wall, a + mx + 3, b - mx - 3, pz[0] + 3, pz[1] - 3), 'fill="none" stroke="rgba(255,240,215,0.22)" stroke-width="1"');
+          });
+          const kp = wiso(wall, b - w * 0.12, 104);
+          m += '<circle cx="' + kp.x.toFixed(2) + '" cy="' + kp.y.toFixed(2) + '" r="3.8" fill="#EDC868" stroke="#9B7830" stroke-width="1.2"/>';
+          if (wall === 'top') {
+            m += polyMarkup([[a, 0, 0], [b, 0, 0], [b, 8, 0], [a, 8, 0]], 'fill="' + shade(floorC, 0.22) + '"');
+          } else {
+            m += polyMarkup([[0, a, 0], [8, a, 0], [8, b, 0], [0, b, 0]], 'fill="' + shade(floorC, 0.22) + '"');
+          }
+          m += polyMarkup(wquad(wall, a - 5, b + 5, 0, DOOR_H + 5), 'fill="none" stroke="' + edge + '" stroke-width="2.2"');
+          return m;
+        }
+
+        function frontOpeningMarkup(op) {
+          const wall = op.wall;
+          const len = wall === 'bottom' ? W : D;
+          const sp = clampSpan(op, len);
+          const a = sp.a, b = sp.b, w = sp.w;
+          let m = '';
+          const openC = shade(floorC, -0.45);
+          if (wall === 'bottom') {
+            m += polyMarkup([[a, D - 6, 0.2], [b, D - 6, 0.2], [b, D, 0.2], [a, D, 0.2]], 'fill="' + (op.type === 'door' ? shade(floorC, -0.12) : '#EFE6D6') + '" stroke="rgba(60,35,15,0.25)" stroke-width="1"');
+            if (op.type === 'door') {
+              const r = Math.min(w, D);
+              const pts = [];
+              const steps = 14;
+              for (let i = 0; i <= steps; i++) {
+                const t = (Math.PI / 2) * (i / steps);
+                pts.push([a + r * Math.cos(t), D - r * Math.sin(t), 0.3]);
+              }
+              m += '<polyline points="' + ptStr(pts) + '" fill="none" stroke="' + openC + '" stroke-width="1.8" stroke-dasharray="7 5" stroke-linecap="round"/>';
+              m += lineMarkup([a, D, 0.3], [a, D - r, 0.3], 'stroke="' + shade(floorC, -0.4) + '" stroke-width="3" stroke-linecap="round"');
+              const hq = iso(a, D, 0.3);
+              m += '<circle cx="' + hq.x.toFixed(2) + '" cy="' + hq.y.toFixed(2) + '" r="3.2" fill="' + shade(floorC, -0.4) + '"/>';
+            } else {
+              m += lineMarkup([a, D - 3, 0.3], [b, D - 3, 0.3], 'stroke="#6FA3BE" stroke-width="2.2" stroke-dasharray="6 4"');
+              m += lineMarkup([a, D - 9, 0.3], [a + 14, D - 9, 0.3], 'stroke="#6FA3BE" stroke-width="1.6" stroke-dasharray="3 3"');
+              m += lineMarkup([b - 14, D - 9, 0.3], [b, D - 9, 0.3], 'stroke="#6FA3BE" stroke-width="1.6" stroke-dasharray="3 3"');
+            }
+          } else {
+            m += polyMarkup([[W - 6, a, 0.2], [W, a, 0.2], [W, b, 0.2], [W - 6, b, 0.2]], 'fill="' + (op.type === 'door' ? shade(floorC, -0.12) : '#EFE6D6') + '" stroke="rgba(60,35,15,0.25)" stroke-width="1"');
+            if (op.type === 'door') {
+              const r = Math.min(w, W);
+              const pts = [];
+              const steps = 14;
+              for (let i = 0; i <= steps; i++) {
+                const t = (Math.PI / 2) * (i / steps);
+                pts.push([W - r * Math.sin(t), a + r * Math.cos(t), 0.3]);
+              }
+              m += '<polyline points="' + ptStr(pts) + '" fill="none" stroke="' + openC + '" stroke-width="1.8" stroke-dasharray="7 5" stroke-linecap="round"/>';
+              m += lineMarkup([W, a, 0.3], [W - r, a, 0.3], 'stroke="' + shade(floorC, -0.4) + '" stroke-width="3" stroke-linecap="round"');
+              const hq = iso(W, a, 0.3);
+              m += '<circle cx="' + hq.x.toFixed(2) + '" cy="' + hq.y.toFixed(2) + '" r="3.2" fill="' + shade(floorC, -0.4) + '"/>';
+            } else {
+              m += lineMarkup([W - 3, a, 0.3], [W - 3, b, 0.3], 'stroke="#6FA3BE" stroke-width="2.2" stroke-dasharray="6 4"');
+              m += lineMarkup([W - 9, a, 0.3], [W - 9, a + 14, 0.3], 'stroke="#6FA3BE" stroke-width="1.6" stroke-dasharray="3 3"');
+              m += lineMarkup([W - 9, b - 14, 0.3], [W - 9, b, 0.3], 'stroke="#6FA3BE" stroke-width="1.6" stroke-dasharray="3 3"');
+            }
+          }
+          return m;
+        }
+
+        (pOpenings || []).forEach((op) => {
+          if (op.wall === 'top' || op.wall === 'left') {
+            out += op.type === 'window' ? windowMarkup(op) : doorMarkup(op);
+          }
+        });
+        (pOpenings || []).forEach((op) => {
+          if (op.wall === 'bottom' || op.wall === 'right') {
+            out += frontOpeningMarkup(op);
+          }
+        });
+
+        // ----- furniture -----
+        function rectItemParts(item) {
+          const sz = effectiveSize(item);
+          const x1 = item.x, y1 = item.y, x2 = item.x + sz.w, y2 = item.y + sz.d;
+          const c = item.color || '#D8B384';
+          const h = heightFor(item);
+          const isSel = item.id === selectedId;
+          const isBad = bad.has(item.id);
+          const cls = 'furn' + (isSel ? ' selected' : '') + (isBad ? ' collision' : '');
+          const lift = isSel ? 11 : 0;
+          const g1 = isSel ? 8 : 3;
+          const g2 = isSel ? 22 : 10;
+          let shadow = polyMarkup([[x1 - g1, y1 - g1, 0], [x2 + g2, y1 - g1, 0], [x2 + g2, y2 + g2, 0], [x1 - g1, y2 + g2, 0]], 'fill="' + (isBad ? 'rgba(186,48,38,0.34)' : (isSel ? 'rgba(50,24,6,0.34)' : 'rgba(50,24,6,0.24)')) + '" filter="url(#' + id + '-blur)"');
+          let body = '<g class="' + cls + '" data-id="' + item.id + '">';
+          body += '<g transform="translate(0 ' + (-lift) + ')">';
+          const stroke = 'rgba(46,26,10,0.22)';
+          body += '<polygon class="face" points="' + ptStr([[x1, y2, 0], [x2, y2, 0], [x2, y2, h], [x1, y2, h]]) + '" fill="' + shade(c, -0.11) + '" stroke="' + stroke + '" stroke-linejoin="round"/>';
+          body += '<polygon class="face" points="' + ptStr([[x2, y1, 0], [x2, y2, 0], [x2, y2, h], [x2, y1, h]]) + '" fill="' + shade(c, -0.30) + '" stroke="' + stroke + '" stroke-linejoin="round"/>';
+          body += '<polygon class="face" points="' + ptStr([[x1, y1, h], [x2, y1, h], [x2, y2, h], [x1, y2, h]]) + '" fill="' + shade(c, 0.30) + '" stroke="' + stroke + '" stroke-linejoin="round"/>';
+
+          const nm = item.name || '';
+          if (/침대/.test(nm)) {
+            const rot = (((item.rot || 0) % 360) + 360) % 360;
+            let p;
+            if (rot === 0) {
+              p = [[x1 + sz.w * 0.16, y1 + sz.d * 0.04], [x2 - sz.w * 0.16, y1 + sz.d * 0.04], [x2 - sz.w * 0.16, y1 + sz.d * 0.2], [x1 + sz.w * 0.16, y1 + sz.d * 0.2]];
+            } else if (rot === 90) {
+              p = [[x2 - sz.w * 0.2, y1 + sz.d * 0.16], [x2 - sz.w * 0.04, y1 + sz.d * 0.16], [x2 - sz.w * 0.04, y2 - sz.d * 0.16], [x2 - sz.w * 0.2, y2 - sz.d * 0.16]];
+            } else if (rot === 180) {
+              p = [[x1 + sz.w * 0.16, y2 - sz.d * 0.2], [x2 - sz.w * 0.16, y2 - sz.d * 0.2], [x2 - sz.w * 0.16, y2 - sz.d * 0.04], [x1 + sz.w * 0.16, y2 - sz.d * 0.04]];
+            } else {
+              p = [[x1 + sz.w * 0.04, y1 + sz.d * 0.16], [x1 + sz.w * 0.2, y1 + sz.d * 0.16], [x1 + sz.w * 0.2, y2 - sz.d * 0.16], [x1 + sz.w * 0.04, y2 - sz.d * 0.16]];
+            }
+            body += '<polygon points="' + ptStr(p.map((q) => [q[0], q[1], h + 0.6])) + '" fill="' + shade(mixHex(c, '#FFFFFF', 0.55), 0.12) + '" stroke="' + stroke + '" stroke-width="1"/>';
+            body += lineMarkup([x1 + 3, y2 - 4, h + 0.3], [x2 - 3, y2 - 4, h + 0.3], 'stroke="rgba(255,255,255,0.35)" stroke-width="1.4"');
+          }
+          if (/옷장|서랍장|책장|수납장/.test(nm)) {
+            const n = /책장/.test(nm) ? Math.max(3, Math.round(h / 34)) : Math.max(1, Math.round(h / 40));
+            for (let i = 1; i < n; i++) {
+              const z = (h * i) / n;
+              body += lineMarkup([x1 + 4, y2, z], [x2 - 4, y2, z], 'stroke="rgba(40,20,6,0.20)" stroke-width="1.4"');
+            }
+            if (/옷장/.test(nm)) {
+              const mx = (x1 + x2) / 2;
+              body += lineMarkup([mx, y2, 5], [mx, y2, h - 5], 'stroke="rgba(40,20,6,0.24)" stroke-width="1.4"');
+              const k1 = iso(mx - 5, y2, h * 0.5);
+              const k2 = iso(mx + 5, y2, h * 0.5);
+              body += '<circle cx="' + k1.x.toFixed(2) + '" cy="' + k1.y.toFixed(2) + '" r="2" fill="rgba(70,42,20,0.6)"/>';
+              body += '<circle cx="' + k2.x.toFixed(2) + '" cy="' + k2.y.toFixed(2) + '" r="2" fill="rgba(70,42,20,0.6)"/>';
+            }
+          }
+          body += '</g></g>';
+          return { shadow, body };
+        }
+
+        function roundItemParts(item) {
+          const sz = effectiveSize(item);
+          const cx = item.x + sz.w / 2;
+          const cy = item.y + sz.d / 2;
+          const r = Math.min(sz.w, sz.d) / 2;
+          const rx = r * Math.SQRT2 * KX;
+          const ry = r * Math.SQRT2 * KY;
+          const c = item.color || '#D8B384';
+          const h = heightFor(item);
+          const isSel = item.id === selectedId;
+          const isBad = bad.has(item.id);
+          const cls = 'furn' + (isSel ? ' selected' : '') + (isBad ? ' collision' : '');
+          const lift = isSel ? 11 : 0;
+          const p0 = iso(cx, cy, 0);
+          const pt = iso(cx, cy, h);
+          const shadow = '<ellipse cx="' + p0.x.toFixed(2) + '" cy="' + p0.y.toFixed(2) + '" rx="' + (rx + (isSel ? 14 : 5)).toFixed(2) + '" ry="' + (ry + (isSel ? 8 : 3)).toFixed(2) + '" fill="' + (isBad ? 'rgba(186,48,38,0.32)' : (isSel ? 'rgba(50,24,6,0.34)' : 'rgba(50,24,6,0.26)')) + '" filter="url(#' + id + '-blur)"/>';
+          let body = '<g class="' + cls + '" data-id="' + item.id + '">';
+          body += '<g transform="translate(0 ' + (-lift) + ')">';
+          const stroke = 'rgba(46,26,10,0.22)';
+          const side = 'M ' + (pt.x - rx).toFixed(2) + ' ' + pt.y.toFixed(2) +
+            ' L ' + (p0.x - rx).toFixed(2) + ' ' + p0.y.toFixed(2) +
+            ' A ' + rx.toFixed(2) + ' ' + ry.toFixed(2) + ' 0 0 0 ' + (p0.x + rx).toFixed(2) + ' ' + p0.y.toFixed(2) +
+            ' L ' + (pt.x + rx).toFixed(2) + ' ' + pt.y.toFixed(2) + ' Z';
+          body += '<path class="face" d="' + side + '" fill="' + shade(c, -0.16) + '" stroke="' + stroke + '" stroke-linejoin="round"/>';
+          body += '<ellipse class="face" cx="' + pt.x.toFixed(2) + '" cy="' + pt.y.toFixed(2) + '" rx="' + rx.toFixed(2) + '" ry="' + ry.toFixed(2) + '" fill="' + shade(c, 0.28) + '" stroke="' + stroke + '"/>';
+          if (/화분|식물|플랜트/.test(item.name || '')) {
+            const lr = Math.max(4.5, rx * 0.62);
+            const leaves = [[-0.55, -0.55, 0.95, '#6E9B6B'], [0.45, -0.75, 1.05, '#7FA97B'], [0.0, -1.25, 1.1, '#86B182']];
+            leaves.forEach((lf) => {
+              body += '<ellipse cx="' + (pt.x + rx * lf[0]).toFixed(2) + '" cy="' + (pt.y + ry * lf[1] - lr * 0.5).toFixed(2) + '" rx="' + (lr * lf[2]).toFixed(2) + '" ry="' + (lr * lf[2] * 0.8).toFixed(2) + '" fill="' + lf[3] + '" stroke="rgba(30,55,30,0.35)" stroke-width="1"/>';
+            });
+          }
+          body += '</g></g>';
+          return { shadow, body };
+        }
+
+        const solids = pItems.filter((it) => it.shape !== 'rug').slice().sort((a, b) => itemDepth(a) - itemDepth(b));
+        let shadowStr = '';
+        let bodyStr = '';
+        solids.forEach((it) => {
+          const parts = it.shape === 'circle' ? roundItemParts(it) : rectItemParts(it);
+          shadowStr += parts.shadow;
+          bodyStr += parts.body;
+        });
+        out += shadowStr + bodyStr;
+
+        return { inner: '<defs>' + defs.join('') + '</defs>' + out };
+      }
+
+      // ---------- Render scene into SVG + HTML labels ----------
+      function renderScene(bad) {
+        bad = bad || getCollisions();
+        const wrap = document.getElementById('stageWrap');
+        const inner = document.getElementById('stageInner');
+        const svg = document.getElementById('scene');
+        const bounds = sceneBounds(room);
+        const availW = Math.max(240, wrap.clientWidth - 22);
+        const availH = Math.min(470, Math.max(290, window.innerHeight * 0.5));
+        const s = Math.min(availW / bounds.w, availH / bounds.h);
+        currentScale = s;
+        svg.setAttribute('viewBox', bounds.minX + ' ' + bounds.minY + ' ' + bounds.w + ' ' + bounds.h);
+        svg.setAttribute('width', (bounds.w * s).toFixed(1));
+        svg.setAttribute('height', (bounds.h * s).toFixed(1));
+        svg.innerHTML = buildScene(room, items, openings, {
+          prefix: 'main',
+          selectedId,
+          bad,
+          dark: isDark(),
+          motes: true
+        }).inner;
+        inner.style.width = (bounds.w * s).toFixed(1) + 'px';
+        inner.style.height = (bounds.h * s).toFixed(1) + 'px';
+        applyViewTransform();
+        renderLabels(s, bounds, bad);
+      }
+
+      function applyViewTransform() {
+        const inner = document.getElementById('stageInner');
+        const frame = document.getElementById('photoFrame');
+        const readout = document.getElementById('zoomResetBtn');
+        if (!inner || !frame) return;
+        const maxPanX = Math.max(0, (inner.offsetWidth * (viewZoom - 1)) * 0.65 + 40 * (viewZoom - 1));
+        const maxPanY = Math.max(0, (inner.offsetHeight * (viewZoom - 1)) * 0.65 + 40 * (viewZoom - 1));
+        panX = Math.max(-maxPanX, Math.min(maxPanX, panX));
+        panY = Math.max(-maxPanY, Math.min(maxPanY, panY));
+        inner.style.transform = viewZoom === 1 && panX === 0 && panY === 0
+          ? ''
+          : 'translate(' + panX.toFixed(1) + 'px, ' + panY.toFixed(1) + 'px) scale(' + viewZoom.toFixed(3) + ')';
+        frame.classList.toggle('zoomed', viewZoom > 1.01);
+        if (readout) readout.textContent = Math.round(viewZoom * 100) + '%';
+      }
+
+      function setZoom(nextZoom, anchorX, anchorY) {
+        const prev = viewZoom;
+        const z = Math.max(1, Math.min(3, nextZoom));
+        if (Math.abs(z - prev) < 0.001) return;
+        if (typeof anchorX === 'number' && typeof anchorY === 'number') {
+          const frame = document.getElementById('photoFrame');
+          if (frame) {
+            const rect = frame.getBoundingClientRect();
+            const cx = anchorX - (rect.left + rect.width / 2);
+            const cy = anchorY - (rect.top + rect.height / 2);
+            const ratio = z / prev;
+            panX = cx - (cx - panX) * ratio;
+            panY = cy - (cy - panY) * ratio;
+          }
+        }
+        viewZoom = z;
+        if (z <= 1.01) { viewZoom = 1; panX = 0; panY = 0; }
+        applyViewTransform();
+      }
+
+      function renderLabels(s, bounds, bad) {
+        const layer = document.getElementById('labelLayer');
+        layer.innerHTML = '';
+        const toPx = (q) => ({ left: (q.x - bounds.minX) * s, top: (q.y - bounds.minY) * s });
+
+        const labelItems = items.filter((it) => it.shape !== 'rug').slice();
+        labelItems.sort((a, b) => {
+          if (a.id === selectedId) return -1;
+          if (b.id === selectedId) return 1;
+          return itemDepth(a) - itemDepth(b);
+        });
+        const placed = [];
+        labelItems.forEach((item) => {
+          const sz = effectiveSize(item);
+          const h = heightFor(item);
+          const isSel = item.id === selectedId;
+          const isBad = bad.has(item.id);
+          const cx = item.x + sz.w / 2;
+          const cy = item.y + sz.d / 2;
+          const q = iso(cx, cy, h + (isSel ? 22 : 11));
+          const pos = toPx(q);
+          const el = document.createElement('div');
+          el.className = 'furn-label' + (isSel ? ' selected' : '') + (isBad ? ' warn' : '');
+          el.style.left = pos.left.toFixed(1) + 'px';
+          el.textContent = (isBad ? '⚠ ' : '') + item.name + (isSel ? ' · ' + sz.w + '×' + sz.d + 'cm' : '');
+          layer.appendChild(el);
+
+          // keep labels from sitting on top of each other: try a few nearby spots when they collide
+          let left = pos.left;
+          let top = pos.top;
+          const w = el.offsetWidth || (el.textContent.length * 6.4 + 14);
+          const hh = el.offsetHeight || 17;
+          const cands = [
+            [0, 0], [0, hh + 2], [0, -(hh + 2)], [w * 0.72, 0], [-w * 0.72, 0],
+            [w * 0.72, hh + 2], [-w * 0.72, hh + 2], [w * 0.72, -(hh + 2)], [-w * 0.72, -(hh + 2)],
+            [0, (hh + 2) * 2], [0, -(hh + 2) * 2]
+          ];
+          for (let c = 0; c < cands.length; c++) {
+            const cl = pos.left + cands[c][0];
+            const ct = pos.top + cands[c][1];
+            const r = { left: cl - w / 2, right: cl + w / 2, top: ct - hh * 1.15, bottom: ct - hh * 0.1 };
+            let hit = false;
+            for (let k = 0; k < placed.length; k++) {
+              const p = placed[k];
+              if (r.left < p.right && r.right > p.left && r.top < p.bottom && r.bottom > p.top) { hit = true; break; }
+            }
+            if (!hit) { left = cl; top = ct; break; }
+          }
+          el.style.left = left.toFixed(1) + 'px';
+          el.style.top = top.toFixed(1) + 'px';
+          placed.push({ left: left - w / 2, right: left + w / 2, top: top - hh * 1.15, bottom: top - hh * 0.1 });
+        });
+
+        openings.forEach((op) => {
+          if (op.wall === 'top' || op.wall === 'left') return;
+          const len = op.wall === 'bottom' ? room.width : room.depth;
+          const sp = clampSpan(op, len);
+          const mid = (sp.a + sp.b) / 2;
+          const q = op.wall === 'bottom' ? iso(mid, room.depth + 16, 0) : iso(room.width + 16, mid, 0);
+          const pos = toPx(q);
+          const el = document.createElement('div');
+          el.className = 'op-label';
+          el.style.left = pos.left.toFixed(1) + 'px';
+          el.style.top = pos.top.toFixed(1) + 'px';
+          el.textContent = op.type === 'door' ? '🚪 문' : '🪟 창문';
+          layer.appendChild(el);
+        });
+      }
+
+      function renderRoom() {
+        const sqm = (room.width / 100) * (room.depth / 100);
+        const pyeong = (sqm / 3.3058).toFixed(1);
+        document.getElementById('roomDimsBig').textContent = room.width + '×' + room.depth;
+        document.getElementById('roomPyeong').textContent = pyeong + '평';
+        document.getElementById('styleBadge').textContent = room.styleName || '직접 꾸미기';
+
+        const bad = getCollisions();
+        const pill = document.getElementById('collisionPill');
+        if (bad.size > 0) {
+          pill.textContent = '⚠ 치수 초과·겹침 확인';
+          pill.className = 'status-pill warn';
+        } else {
+          pill.textContent = '배치 여유 있음';
+          pill.className = 'status-pill ok';
+        }
+        renderScene(bad);
+        renderInspector();
+        if (viewMode === '3d') render3D();
+      }
+
+      let sceneRaf = false;
+      function queueSceneRender() {
+        if (sceneRaf) return;
+        sceneRaf = true;
+        requestAnimationFrame(() => {
+          sceneRaf = false;
+          renderScene();
+        });
+      }
+
+      function renderInspector() {
+        const item = items.find((i) => i.id === selectedId);
+        const titleEl = document.getElementById('selTitle');
+        const dimsEl = document.getElementById('selDims');
+        const posEl = document.getElementById('selPos');
+        const ctrlEl = document.getElementById('selControls');
+        const hintEl = document.getElementById('selHint');
+
+        if (!item) {
+          titleEl.textContent = '가구를 눌러 선택하세요';
+          titleEl.className = 'inspector-title empty';
+          dimsEl.textContent = '';
+          posEl.textContent = '';
+          posEl.style.display = 'none';
+          ctrlEl.style.display = 'none';
+          hintEl.style.display = '';
+          return;
+        }
+
+        const s = effectiveSize(item);
+        titleEl.textContent = item.name;
+        titleEl.className = 'inspector-title';
+        dimsEl.textContent = s.w + '×' + s.d + 'cm';
+        posEl.textContent = '위치 (' + item.x + ', ' + item.y + ')';
+        posEl.style.display = '';
+        ctrlEl.style.display = 'flex';
+        hintEl.style.display = 'none';
+
+        const swWrap = document.getElementById('selSwatches');
+        swWrap.innerHTML = '';
+        FURN_COLORS.forEach((c) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'swatch' + (c.hex.toLowerCase() === String(item.color).toLowerCase() ? ' active' : '');
+          b.style.backgroundColor = c.hex;
+          b.title = c.name;
+          b.addEventListener('click', () => {
+            pushUndo();
+            item.color = c.hex;
+            saveItem(item);
+            renderRoom();
+          });
+          swWrap.appendChild(b);
+        });
+      }
+
+      function renderPresets() {
+        const grid = document.getElementById('presetGrid');
+        grid.innerHTML = '';
+        PRESETS.forEach((p) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'preset-btn';
+          btn.innerHTML = cubeIcon(p.color) + '<strong>' + esc(p.name) + '</strong><span>' + p.w + '×' + p.d + 'cm</span>';
+          btn.addEventListener('click', () => {
+            pushUndo();
+            const newItem = {
+              id: uid('f'),
+              name: p.name,
+              w: p.w,
+              d: p.d,
+              x: Math.max(10, Math.round((room.width - p.w) / 2 / 5) * 5),
+              y: Math.max(10, Math.round((room.depth - p.d) / 2 / 5) * 5),
+              rot: 0,
+              color: p.color,
+              shape: p.shape
+            };
+            items.push(newItem);
+            selectedId = newItem.id;
+            saveAllItems();
+            renderRoom();
+          });
+          grid.appendChild(btn);
+        });
+
+        const colorSel = document.getElementById('newColor');
+        colorSel.innerHTML = '';
+        FURN_COLORS.forEach((c) => {
+          const opt = document.createElement('option');
+          opt.value = c.hex;
+          opt.textContent = c.name;
+          colorSel.appendChild(opt);
+        });
+      }
+
+      function renderRoomInputsAndOpenings() {
+        document.getElementById('roomWInput').value = room.width;
+        document.getElementById('roomDInput').value = room.depth;
+
+        const list = document.getElementById('openingsList');
+        list.innerHTML = '';
+        const wallKo = {
+          top: '위쪽 벽(뒤·오른쪽)',
+          bottom: '아래쪽 벽(앞·왼쪽)',
+          left: '왼쪽 벽(뒤·왼쪽)',
+          right: '오른쪽 벽(앞·오른쪽)'
+        };
+
+        if (openings.length === 0) {
+          list.innerHTML = '<div style="font-size:12px; color:var(--text-muted);">등록된 문/창문이 없어요.</div>';
+          return;
+        }
+
+        openings.forEach((op) => {
+          const row = document.createElement('div');
+          row.className = 'opening-item';
+          row.innerHTML = '<span>' + (op.type === 'door' ? '🚪 방문' : '🪟 창문') + ' · ' + wallKo[op.wall] + ' · 너비 ' + op.width + 'cm (위치 ' + op.offset + 'cm)</span>';
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'btn-sm danger';
+          del.textContent = '삭제';
+          del.addEventListener('click', () => {
+            pushUndo();
+            openings = openings.filter((o) => o.id !== op.id);
+            saveOpenings();
+            renderRoom();
+            renderRoomInputsAndOpenings();
+          });
+          row.appendChild(del);
+          list.appendChild(row);
+        });
+      }
+
+      function renderColorSwatches() {
+        const fWrap = document.getElementById('floorSwatches');
+        fWrap.innerHTML = '';
+        FLOOR_COLORS.forEach((c) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'swatch' + (c.hex.toLowerCase() === String(room.floorColor).toLowerCase() ? ' active' : '');
+          b.style.backgroundColor = c.hex;
+          b.title = c.name;
+          b.addEventListener('click', () => {
+            pushUndo();
+            room.floorColor = c.hex;
+            room.styleName = '직접 꾸미기';
+            saveRoom();
+            renderRoom();
+            renderColorSwatches();
+            renderStyles();
+          });
+          fWrap.appendChild(b);
+        });
+
+        const wWrap = document.getElementById('wallSwatches');
+        wWrap.innerHTML = '';
+        WALL_COLORS.forEach((c) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'swatch' + (c.hex.toLowerCase() === String(room.wallColor).toLowerCase() ? ' active' : '');
+          b.style.backgroundColor = c.hex;
+          b.title = c.name;
+          b.addEventListener('click', () => {
+            pushUndo();
+            room.wallColor = c.hex;
+            room.styleName = '직접 꾸미기';
+            saveRoom();
+            renderRoom();
+            renderColorSwatches();
+            renderStyles();
+          });
+          wWrap.appendChild(b);
+        });
+      }
+
+      function renderStyles() {
+        const list = document.getElementById('stylesList');
+        list.innerHTML = '';
+        STYLES.forEach((st) => {
+          const card = document.createElement('div');
+          card.className = 'style-card' + (room.styleName === st.name ? ' current' : '');
+
+          const dots = st.palette.map((p) => '<span class="style-dot" style="background:' + p + '"></span>').join('');
+          card.innerHTML =
+            '<div class="style-banner"><i style="background:' + st.wall + '"></i><i style="background:' + st.floor + '"></i></div>' +
+            '<div class="style-head"><strong>' + esc(st.name) + '</strong><div class="style-palette">' + dots + '</div></div>' +
+            '<p class="style-desc">' + esc(st.desc) + '</p>';
+
+          const actions = document.createElement('div');
+          actions.className = 'style-actions';
+
+          const btnColor = document.createElement('button');
+          btnColor.type = 'button';
+          btnColor.className = 'btn-sm';
+          btnColor.textContent = '색감만 적용';
+          btnColor.addEventListener('click', () => {
+            pushUndo();
+            room.floorColor = st.floor;
+            room.wallColor = st.wall;
+            room.styleName = st.name;
+            saveRoom();
+            renderRoom();
+            renderColorSwatches();
+            renderStyles();
+          });
+
+          const btnFull = document.createElement('button');
+          btnFull.type = 'button';
+          btnFull.className = 'btn-sm primary';
+          btnFull.textContent = '추천 배치로 채우기';
+          btnFull.addEventListener('click', () => {
+            pushUndo();
+            room.floorColor = st.floor;
+            room.wallColor = st.wall;
+            room.styleName = st.name;
+            items = st.buildLayout(room.width, room.depth).map((f) => ({ id: uid('f'), ...f }));
+            selectedId = null;
+            saveRoom();
+            saveAllItems();
+            renderRoom();
+            renderColorSwatches();
+            renderStyles();
+          });
+
+          actions.appendChild(btnColor);
+          actions.appendChild(btnFull);
+          card.appendChild(actions);
+          list.appendChild(card);
+        });
+      }
+
+      function buildPreviewSvg(post) {
+        const b = sceneBounds(post.room);
+        const prefix = 'pv' + String(post.id).replace(/[^a-zA-Z0-9]/g, '');
+        const markup = buildScene(post.room, post.items || [], [], {
+          prefix,
+          selectedId: null,
+          bad: new Set(),
+          dark: isDark(),
+          motes: false
+        }).inner;
+        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + b.minX + ' ' + b.minY + ' ' + b.w + ' ' + b.h + '" role="img" aria-label="' + esc(post.author) + '의 방 미리보기">' + markup + '</svg>';
+      }
+
+      function renderGallery() {
+        const list = document.getElementById('galleryList');
+        list.innerHTML = '';
+        posts.forEach((post) => {
+          const sqm = ((post.room.width / 100) * (post.room.depth / 100)).toFixed(1);
+          const pyeong = (sqm / 3.3058).toFixed(1);
+
+          const card = document.createElement('div');
+          card.className = 'post-card';
+          card.innerHTML =
+            '<div class="post-head">' +
+              '<span class="post-author">' + esc(post.author) + '</span>' +
+              '<span class="post-meta">' + post.room.width + '×' + post.room.depth + 'cm · ' + pyeong + '평</span>' +
+            '</div>' +
+            '<div class="post-preview">' + buildPreviewSvg(post) + '</div>' +
+            '<p class="post-caption">' + esc(post.caption) + '</p>';
+
+          const foot = document.createElement('div');
+          foot.className = 'post-foot';
+
+          const tag = document.createElement('span');
+          tag.className = 'hint-line';
+          tag.textContent = post.isSample ? '앱에 들어 있는 예시 배치' : '이 기기에만 저장됨';
+
+          const rightBtns = document.createElement('div');
+          rightBtns.style.display = 'flex';
+          rightBtns.style.gap = '6px';
+
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'btn-sm';
+          copyBtn.textContent = '이 배치 써보기';
+          copyBtn.addEventListener('click', () => {
+            pushUndo();
+            room = { ...post.room };
+            items = post.items.map((it) => ({ ...it, id: uid('f') }));
+            selectedId = null;
+            saveRoom();
+            saveAllItems();
+            renderRoom();
+            renderRoomInputsAndOpenings();
+            renderColorSwatches();
+            renderStyles();
+          });
+          rightBtns.appendChild(copyBtn);
+
+          if (!post.isSample) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'btn-sm danger';
+            delBtn.textContent = '삭제';
+            delBtn.addEventListener('click', () => {
+              posts = posts.filter((p) => p.id !== post.id);
+              savePostList();
+              renderGallery();
+            });
+            rightBtns.appendChild(delBtn);
+          }
+
+          foot.appendChild(tag);
+          foot.appendChild(rightBtns);
+          card.appendChild(foot);
+          list.appendChild(card);
+        });
+      }
+
+      document.getElementById('publishPostBtn').addEventListener('click', () => {
+        const authorInput = document.getElementById('postAuthor');
+        const author = (authorInput.value || '').trim();
+        if (!author) {
+          openNicknameModal(true);
+          return;
+        }
+        try { localStorage.setItem(KEY_NICKNAME, author); } catch (e) {}
+        const caption = (document.getElementById('postCaption').value || (room.styleName || '직접 꾸민') + ' 내방이에요!').trim();
+        const newPost = {
+          id: uid('p'),
+          author,
+          caption,
+          isSample: false,
+          savedAt: Date.now(),
+          room: { ...room },
+          items: items.map((it) => ({ ...it }))
+        };
+        posts.unshift(newPost);
+        document.getElementById('postCaption').value = '';
+        savePostList();
+        renderGallery();
+      });
+
+      // ---------- PNG export (isometric canvas drawing) ----------
+      function drawSceneToCanvas(ctx, pRoom, pItems, pOpenings, o) {
+        const sc = o.sc, ox = o.ox, oy = o.oy;
+        const dark = !!o.dark;
+        const P = (x, y, z) => {
+          const q = iso(x, y, z || 0);
+          return [q.x * sc + ox, q.y * sc + oy];
+        };
+        const fillPoly = (pts, fill, stroke, lw) => {
+          ctx.beginPath();
+          pts.forEach((q, i) => {
+            const p = P(q[0], q[1], q[2] || 0);
+            if (i === 0) ctx.moveTo(p[0], p[1]);
+            else ctx.lineTo(p[0], p[1]);
+          });
+          ctx.closePath();
+          if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+          if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || Math.max(1, sc * 1.4); ctx.stroke(); }
+        };
+        const line = (a, b, stroke, lw) => {
+          const p1 = P(a[0], a[1], a[2] || 0), p2 = P(b[0], b[1], b[2] || 0);
+          ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]);
+          ctx.strokeStyle = stroke; ctx.lineWidth = lw || Math.max(1, sc * 1.4); ctx.stroke();
+        };
+        const W = pRoom.width, D = pRoom.depth;
+        const wallC = pRoom.wallColor || '#EFECE3';
+        const floorC = pRoom.floorColor || '#E6CFAF';
+
+        // plinth
+        const pX1 = -WALL_T, pY1 = -WALL_T, pX2 = W + BASE_OUT, pY2 = D + BASE_OUT;
+        fillPoly([[pX1, pY1, 0], [pX2, pY1, 0], [pX2, pY2, 0], [pX1, pY2, 0]], '#C99A6C');
+        fillPoly([[pX2, pY1, 0], [pX2, pY2, 0], [pX2, pY2, -BASE_H], [pX2, pY1, -BASE_H]], '#8C603C');
+        fillPoly([[pX1, pY2, 0], [pX2, pY2, 0], [pX2, pY2, -BASE_H], [pX1, pY2, -BASE_H]], '#A97B52');
+
+        // floor
+        fillPoly([[0, 0, 0], [W, 0, 0], [W, D, 0], [0, D, 0]], floorC, 'rgba(70,40,18,0.30)');
+        for (let py = 32; py < D; py += 32) line([0, py, 0], [W, py, 0], 'rgba(50,25,8,0.12)', Math.max(1, sc * 1.2));
+
+        // rugs
+        pItems.filter((it) => it.shape === 'rug').forEach((it) => {
+          const sz = effectiveSize(it);
+          const x1 = it.x, y1 = it.y, x2 = it.x + sz.w, y2 = it.y + sz.d;
+          fillPoly([[x1, y1, 0.5], [x2, y1, 0.5], [x2, y2, 0.5], [x1, y2, 0.5]], shade(it.color, 0.05), shade(it.color, -0.24));
+          const ins = Math.min(14, Math.min(sz.w, sz.d) * 0.14);
+          fillPoly([[x1 + ins, y1 + ins, 0.6], [x2 - ins, y1 + ins, 0.6], [x2 - ins, y2 - ins, 0.6], [x1 + ins, y2 - ins, 0.6]], null, shade(it.color, -0.2));
+        });
+
+        // sun beams from windows on the standing walls (simple flat light for the PNG, clipped to floor)
+        ctx.save();
+        ctx.beginPath();
+        [[0, 0, 0], [W, 0, 0], [W, D, 0], [0, D, 0]].forEach((q, i) => { const p = P(q[0], q[1], q[2]); if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); });
+        ctx.closePath();
+        ctx.clip();
+        (pOpenings || []).forEach((op) => {
+          if (op.type !== 'window' || (op.wall !== 'top' && op.wall !== 'left')) return;
+          const horizontal = op.wall === 'top';
+          const sp = clampSpan(op, horizontal ? W : D);
+          const L = Math.min((horizontal ? D : W) - 14, 140 + sp.w * 0.3);
+          const skew = L * 0.34;
+          const panes = Math.max(2, Math.round(sp.w / 52));
+          const step = sp.w / panes;
+          const gap = 2.4;
+          for (let i = 0; i < panes; i++) {
+            const pa = sp.a + i * step + gap;
+            const pb = sp.a + (i + 1) * step - gap;
+            if (pb <= pa) continue;
+            const q = horizontal
+              ? [[pa, 0, 0.1], [pb, 0, 0.1], [pb + skew, L, 0.1], [pa + skew, L, 0.1]]
+              : [[0, pa, 0.1], [0, pb, 0.1], [L, pb + skew, 0.1], [L, pa + skew, 0.1]];
+            fillPoly(q, dark ? 'rgba(255,200,126,0.20)' : 'rgba(255,232,165,0.42)');
+          }
+        });
+        ctx.restore();
+
+        // walls
+        fillPoly([[0, 0, 0], [W, 0, 0], [W, 0, WALL_H], [0, 0, WALL_H]], shade(wallC, -0.04));
+        fillPoly([[0, 0, 0], [0, D, 0], [0, D, WALL_H], [0, 0, WALL_H]], shade(wallC, 0.06));
+        fillPoly([[0, 0, 0], [W, 0, 0], [W, 0, 9], [0, 0, 9]], shade(floorC, -0.18));
+        fillPoly([[0, 0, 0], [0, D, 0], [0, D, 9], [0, 0, 9]], shade(floorC, -0.28));
+        fillPoly([[0, -WALL_T, WALL_H], [W, -WALL_T, WALL_H], [W, 0, WALL_H], [0, 0, WALL_H]], shade(wallC, 0.45));
+        fillPoly([[-WALL_T, 0, WALL_H], [-WALL_T, D, WALL_H], [0, D, WALL_H], [0, 0, WALL_H]], shade(wallC, 0.52));
+        fillPoly([[W, 0, 0], [W, -WALL_T, 0], [W, -WALL_T, WALL_H], [W, 0, WALL_H]], shade(wallC, -0.22));
+        fillPoly([[0, D, 0], [-WALL_T, D, 0], [-WALL_T, D, WALL_H], [0, D, WALL_H]], shade(wallC, -0.12));
+
+        // openings
+        (pOpenings || []).forEach((op) => {
+          if (op.wall === 'top' || op.wall === 'left') {
+            const len = op.wall === 'top' ? W : D;
+            const sp = clampSpan(op, len);
+            const wq = (u1, u2, z1, z2) => wquad(op.wall, u1, u2, z1, z2);
+            if (op.type === 'window') {
+              fillPoly(wq(sp.a - 4, sp.b + 4, WIN_SILL - 4, WIN_TOP + 4), '#F8F1E3', 'rgba(96,62,30,0.45)');
+              fillPoly(wq(sp.a, sp.b, WIN_SILL, WIN_TOP), dark ? '#31476A' : '#CBE7F4');
+              const panes = Math.max(2, Math.round(sp.w / 55));
+              for (let i = 1; i < panes; i++) {
+                const u = sp.a + (sp.w * i) / panes;
+                fillPoly(wq(u - 2, u + 2, WIN_SILL, WIN_TOP), '#F8F1E3');
+              }
+              const zm = (WIN_SILL + WIN_TOP) / 2;
+              fillPoly(wq(sp.a, sp.b, zm - 2, zm + 2), '#F8F1E3');
+              fillPoly(wq(sp.a - 4, sp.b + 4, WIN_SILL - 4, WIN_TOP + 4), null, 'rgba(96,62,30,0.45)', Math.max(1.4, sc * 2));
+            } else {
+              fillPoly(wq(sp.a - 5, sp.b + 5, 0, DOOR_H + 5), shade('#B5845A', 0.08), 'rgba(62,36,16,0.5)');
+              fillPoly(wq(sp.a, sp.b, 0, DOOR_H), '#BE8B5B');
+              const mx = sp.w * 0.17;
+              fillPoly(wq(sp.a + mx, sp.b - mx, 24, 98), shade('#C79563', -0.09), 'rgba(70,40,16,0.42)');
+              fillPoly(wq(sp.a + mx, sp.b - mx, 116, DOOR_H - 16), shade('#C79563', -0.09), 'rgba(70,40,16,0.42)');
+              const kp = op.wall === 'top' ? P(sp.b - sp.w * 0.12, 0, 104) : P(0, sp.b - sp.w * 0.12, 104);
+              ctx.beginPath();
+              ctx.arc(kp[0], kp[1], Math.max(2, 3.8 * sc), 0, Math.PI * 2);
+              ctx.fillStyle = '#EDC868'; ctx.fill();
+            }
+          } else {
+            const len = op.wall === 'bottom' ? W : D;
+            const sp = clampSpan(op, len);
+            if (op.wall === 'bottom') {
+              fillPoly([[sp.a, D - 6, 0.2], [sp.b, D - 6, 0.2], [sp.b, D, 0.2], [sp.a, D, 0.2]], op.type === 'door' ? shade(floorC, -0.12) : '#EFE6D6', 'rgba(60,35,15,0.25)');
+              if (op.type === 'door') {
+                const r = Math.min(sp.w, D);
+                ctx.save(); ctx.setLineDash([7, 5]); ctx.strokeStyle = shade(floorC, -0.45); ctx.lineWidth = Math.max(1.2, sc * 1.8);
+                ctx.beginPath();
+                for (let i = 0; i <= 14; i++) { const t = (Math.PI / 2) * i / 14; const p = P(sp.a + r * Math.cos(t), D - r * Math.sin(t), 0.3); if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); }
+                ctx.stroke(); ctx.restore();
+                line([sp.a, D, 0.3], [sp.a, D - r, 0.3], shade(floorC, -0.4), Math.max(1.6, sc * 3));
+              } else {
+                ctx.save(); ctx.setLineDash([6, 4]);
+                line([sp.a, D - 3, 0.3], [sp.b, D - 3, 0.3], '#6FA3BE', Math.max(1.4, sc * 2.2));
+                ctx.restore();
+              }
+            } else {
+              fillPoly([[W - 6, sp.a, 0.2], [W, sp.a, 0.2], [W, sp.b, 0.2], [W - 6, sp.b, 0.2]], op.type === 'door' ? shade(floorC, -0.12) : '#EFE6D6', 'rgba(60,35,15,0.25)');
+              if (op.type === 'door') {
+                const r = Math.min(sp.w, W);
+                ctx.save(); ctx.setLineDash([7, 5]); ctx.strokeStyle = shade(floorC, -0.45); ctx.lineWidth = Math.max(1.2, sc * 1.8);
+                ctx.beginPath();
+                for (let i = 0; i <= 14; i++) { const t = (Math.PI / 2) * i / 14; const p = P(W - r * Math.sin(t), sp.a + r * Math.cos(t), 0.3); if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); }
+                ctx.stroke(); ctx.restore();
+                line([W, sp.a, 0.3], [W - r, sp.a, 0.3], shade(floorC, -0.4), Math.max(1.6, sc * 3));
+              } else {
+                ctx.save(); ctx.setLineDash([6, 4]);
+                line([W - 3, sp.a, 0.3], [W - 3, sp.b, 0.3], '#6FA3BE', Math.max(1.4, sc * 2.2));
+                ctx.restore();
+              }
+            }
+          }
+        });
+
+        // furniture
+        const solids = pItems.filter((it) => it.shape !== 'rug').slice().sort((a, b) => itemDepth(a) - itemDepth(b));
+        solids.forEach((it) => {
+          const sz = effectiveSize(it);
+          const x1 = it.x, y1 = it.y, x2 = it.x + sz.w, y2 = it.y + sz.d;
+          const c = it.color || '#D8B384';
+          const h = heightFor(it);
+          fillPoly([[x1 - 3, y1 - 3, 0], [x2 + 10, y1 - 3, 0], [x2 + 10, y2 + 10, 0], [x1 - 3, y2 + 10, 0]], 'rgba(50,24,6,0.22)');
+          if (it.shape === 'circle') {
+            const cx = x1 + sz.w / 2, cy = y1 + sz.d / 2, r = Math.min(sz.w, sz.d) / 2;
+            const rx = r * Math.SQRT2 * KX * sc, ry = r * Math.SQRT2 * KY * sc;
+            const p0 = P(cx, cy, 0), pt = P(cx, cy, h);
+            ctx.beginPath(); ctx.ellipse(p0[0], p0[1], rx, ry, 0, 0, Math.PI * 2); ctx.fillStyle = shade(c, -0.18); ctx.fill();
+            ctx.fillStyle = shade(c, -0.18); ctx.fillRect(pt[0] - rx, pt[1], rx * 2, p0[1] - pt[1]);
+            ctx.beginPath(); ctx.ellipse(pt[0], pt[1], rx, ry, 0, 0, Math.PI * 2); ctx.fillStyle = shade(c, 0.28); ctx.fill();
+            ctx.strokeStyle = 'rgba(46,26,10,0.25)'; ctx.lineWidth = Math.max(1, sc * 1.2); ctx.stroke();
+          } else {
+            fillPoly([[x1, y2, 0], [x2, y2, 0], [x2, y2, h], [x1, y2, h]], shade(c, -0.11), 'rgba(46,26,10,0.22)');
+            fillPoly([[x2, y1, 0], [x2, y2, 0], [x2, y2, h], [x2, y1, h]], shade(c, -0.30), 'rgba(46,26,10,0.22)');
+            fillPoly([[x1, y1, h], [x2, y1, h], [x2, y2, h], [x1, y2, h]], shade(c, 0.30), 'rgba(46,26,10,0.22)');
+            if (/침대/.test(it.name || '')) {
+              const rot = (((it.rot || 0) % 360) + 360) % 360;
+              let pp;
+              if (rot === 0) pp = [[x1 + sz.w * 0.16, y1 + sz.d * 0.04, h + 0.6], [x2 - sz.w * 0.16, y1 + sz.d * 0.04, h + 0.6], [x2 - sz.w * 0.16, y1 + sz.d * 0.2, h + 0.6], [x1 + sz.w * 0.16, y1 + sz.d * 0.2, h + 0.6]];
+              else if (rot === 90) pp = [[x2 - sz.w * 0.2, y1 + sz.d * 0.16, h + 0.6], [x2 - sz.w * 0.04, y1 + sz.d * 0.16, h + 0.6], [x2 - sz.w * 0.04, y2 - sz.d * 0.16, h + 0.6], [x2 - sz.w * 0.2, y2 - sz.d * 0.16, h + 0.6]];
+              else if (rot === 180) pp = [[x1 + sz.w * 0.16, y2 - sz.d * 0.2, h + 0.6], [x2 - sz.w * 0.16, y2 - sz.d * 0.2, h + 0.6], [x2 - sz.w * 0.16, y2 - sz.d * 0.04, h + 0.6], [x1 + sz.w * 0.16, y2 - sz.d * 0.04, h + 0.6]];
+              else pp = [[x1 + sz.w * 0.04, y1 + sz.d * 0.16, h + 0.6], [x1 + sz.w * 0.2, y1 + sz.d * 0.16, h + 0.6], [x1 + sz.w * 0.2, y2 - sz.d * 0.16, h + 0.6], [x1 + sz.w * 0.04, y2 - sz.d * 0.16, h + 0.6]];
+              fillPoly(pp, shade(mixHex(c, '#FFFFFF', 0.55), 0.12), 'rgba(46,26,10,0.22)');
+            }
+          }
+        });
+      }
+
+      document.getElementById('exportPngBtn').addEventListener('click', () => {
+        const dark = isDark();
+        const CW = 900, CH = 1040;
+        const canvas = document.createElement('canvas');
+        canvas.width = CW;
+        canvas.height = CH;
+        const ctx = canvas.getContext('2d');
+
+        const bg = ctx.createLinearGradient(0, 0, 0, CH);
+        bg.addColorStop(0, dark ? '#261C14' : '#F8EBD8');
+        bg.addColorStop(1, dark ? '#120E0B' : '#EBD6BA');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, CW, CH);
+
+        ctx.fillStyle = dark ? '#F5EADB' : '#33251B';
+        ctx.font = '400 48px Jua, Pretendard, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText('내방', 56, 88);
+
+        const sqm = ((room.width / 100) * (room.depth / 100)).toFixed(1);
+        const pyeong = (sqm / 3.3058).toFixed(1);
+        ctx.fillStyle = dark ? '#B29C88' : '#8B7565';
+        ctx.font = '600 22px Pretendard, sans-serif';
+        ctx.fillText(`${room.width} × ${room.depth} cm · ${pyeong}평 · ${room.styleName || '직접 꾸미기'}`, 56, 126);
+
+        const b = sceneBounds(room);
+        const areaW = CW - 112;
+        const areaH = CH - 230;
+        const sc = Math.min(areaW / b.w, areaH / b.h);
+        const ox = (CW - b.w * sc) / 2 - b.minX * sc;
+        const oy = 178 + (areaH - b.h * sc) / 2 - b.minY * sc;
+        drawSceneToCanvas(ctx, room, items, openings, { sc, ox, oy, dark });
+
+        ctx.fillStyle = dark ? '#B29C88' : '#8B7565';
+        ctx.font = '600 20px Pretendard, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('내방:나도방이생겼다인테리어시뮬레이션', CW / 2, CH - 46);
+
+        const url = canvas.toDataURL('image/png');
+        saveOrSharePng(url, 'naebang-room.png');
+      });
+
+      // PNG 저장·공유: Capacitor 네이티브(파일 저장 + 공유 시트) → 브라우저 공유 → 다운로드 순서로 시도
+      async function saveOrSharePng(dataUrl, fileName) {
+        const cap = window.Capacitor;
+        const Plugins = cap && cap.Plugins ? cap.Plugins : null;
+        if (Plugins && Plugins.Filesystem && Plugins.Share) {
+          try {
+            const base64 = dataUrl.split(',')[1] || '';
+            const saved = await Plugins.Filesystem.writeFile({
+              path: fileName,
+              data: base64,
+              directory: 'CACHE'
+            });
+            await Plugins.Share.share({
+              title: '내방:나도방이생겼다인테리어시뮬레이션',
+              text: '이 기기에서 꾸민 내 방',
+              url: saved.uri,
+              dialogTitle: '내 방 이미지 공유'
+            });
+            return;
+          } catch (e) {
+            const msg = String((e && (e.message || e.errorMessage)) || '');
+            if (/cancel/i.test(msg)) return;
+          }
+        }
+        try {
+          const blob = await (await fetch(dataUrl)).blob();
+          const file = new File([blob], fileName, { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: '내방:나도방이생겼다인테리어시뮬레이션' });
+            return;
+          }
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
+        }
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = '내방-꾸민방.png';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+
+      // Tabs
+      function switchTab(tabName) {
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.tab === tabName);
+        });
+        document.querySelectorAll('.tab-pane').forEach((p) => {
+          p.classList.toggle('active', p.id === 'pane-' + tabName);
+        });
+      }
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('roomBadge').addEventListener('click', () => switchTab('room'));
+
+      // Stage pointer interaction: tap to select, drag with inverse isometric mapping + zoom/pan/pinch
+      const sceneEl = document.getElementById('scene');
+      const photoFrameEl = document.getElementById('photoFrame');
+      const activePointers2d = new Map();
+      let pinchStartDist = 0;
+      let pinchStartZoom = 1;
+      let pinchStartMid = { x: 0, y: 0 };
+      let pinchStartPan = { x: 0, y: 0 };
+
+      function ptrDist(a, b) {
+        return Math.hypot(a.x - b.x, a.y - b.y);
+      }
+      function ptrMid(a, b) {
+        return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      }
+
+      photoFrameEl.addEventListener('pointerdown', (e) => {
+        if (e.target && e.target.closest && e.target.closest('.zoom-bar')) return;
+        activePointers2d.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activePointers2d.size === 2) {
+          const pts = Array.from(activePointers2d.values());
+          pinchStartDist = Math.max(10, ptrDist(pts[0], pts[1]));
+          pinchStartZoom = viewZoom;
+          pinchStartMid = ptrMid(pts[0], pts[1]);
+          pinchStartPan = { x: panX, y: panY };
+          return;
+        }
+        if (activePointers2d.size > 2) return;
+
+        const g = e.target && e.target.closest ? e.target.closest('g.furn') : null;
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const pid = e.pointerId;
+
+        if (!g || !g.dataset.id) {
+          // Empty space: pan if zoomed in, otherwise deselect on short tap
+          let panned = false;
+          const origPanX = panX;
+          const origPanY = panY;
+          const onMovePan = (ev) => {
+            if (ev.pointerId !== pid) return;
+            if (activePointers2d.size >= 2) return;
+            const dx = ev.clientX - startX;
+            const dy = ev.clientY - startY;
+            if (viewZoom > 1.01 && (Math.abs(dx) > 3 || Math.abs(dy) > 3)) {
+              panned = true;
+              panX = origPanX + dx;
+              panY = origPanY + dy;
+              applyViewTransform();
+            }
+          };
+          const onUpPan = (ev) => {
+            if (ev.pointerId !== pid) return;
+            window.removeEventListener('pointermove', onMovePan);
+            window.removeEventListener('pointerup', onUpPan);
+            window.removeEventListener('pointercancel', onUpPan);
+            if (!panned && selectedId && Math.abs(ev.clientX - startX) < 6 && Math.abs(ev.clientY - startY) < 6) {
+              selectedId = null;
+              renderRoom();
+            }
+          };
+          window.addEventListener('pointermove', onMovePan);
+          window.addEventListener('pointerup', onUpPan);
+          window.addEventListener('pointercancel', onUpPan);
+          return;
+        }
+
+        const item = items.find((i) => i.id === g.dataset.id);
+        if (!item) return;
+        e.preventDefault();
+
+        selectedId = item.id;
+        renderRoom();
+
+        const origX = item.x;
+        const origY = item.y;
+        let moved = false;
+
+        const onMove = (ev) => {
+          if (ev.pointerId !== pid) return;
+          if (activePointers2d.size >= 2) return; // switching to pinch
+          const effScale = currentScale * viewZoom;
+          const isoDx = (ev.clientX - startX) / effScale;
+          const isoDy = (ev.clientY - startY) / effScale;
+          if (!moved) {
+            if (Math.abs(ev.clientX - startX) < 3 && Math.abs(ev.clientY - startY) < 3) return;
+            pushUndo();
+            moved = true;
+          }
+          // inverse isometric (floor plane z = 0)
+          const a = isoDx / KX;
+          const b = isoDy / KY;
+          const dx = (a + b) / 2;
+          const dy = (b - a) / 2;
+          let nx = origX + dx;
+          let ny = origY + dy;
+          if (snap5cm) {
+            nx = Math.round(nx / 5) * 5;
+            ny = Math.round(ny / 5) * 5;
+          } else {
+            nx = Math.round(nx);
+            ny = Math.round(ny);
+          }
+          const sz = effectiveSize(item);
+          item.x = Math.max(-20, Math.min(room.width - sz.w + 20, nx));
+          item.y = Math.max(-20, Math.min(room.depth - sz.d + 20, ny));
+
+          const posEl = document.getElementById('selPos');
+          if (posEl) posEl.textContent = '위치 (' + item.x + ', ' + item.y + ')';
+          queueSceneRender();
+        };
+
+        const onUp = (ev) => {
+          if (ev.pointerId !== pid) return;
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+          if (moved) saveItem(item);
+          renderRoom();
+        };
+
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!activePointers2d.has(e.pointerId)) return;
+        activePointers2d.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activePointers2d.size === 2) {
+          const pts = Array.from(activePointers2d.values());
+          const d = ptrDist(pts[0], pts[1]);
+          const m = ptrMid(pts[0], pts[1]);
+          const targetZoom = Math.max(1, Math.min(3, pinchStartZoom * (d / pinchStartDist)));
+          const rect = photoFrameEl.getBoundingClientRect();
+          const cx = pinchStartMid.x - (rect.left + rect.width / 2);
+          const cy = pinchStartMid.y - (rect.top + rect.height / 2);
+          const ratio = targetZoom / pinchStartZoom;
+          viewZoom = targetZoom;
+          panX = (m.x - pinchStartMid.x) + cx - (cx - pinchStartPan.x) * ratio;
+          panY = (m.y - pinchStartMid.y) + cy - (cy - pinchStartPan.y) * ratio;
+          if (viewZoom <= 1.01) { viewZoom = 1; panX = 0; panY = 0; }
+          applyViewTransform();
+        }
+      });
+
+      const endPtr2d = (e) => { activePointers2d.delete(e.pointerId); };
+      window.addEventListener('pointerup', endPtr2d);
+      window.addEventListener('pointercancel', endPtr2d);
+
+      photoFrameEl.addEventListener('wheel', (e) => {
+        if (viewMode !== '2d') return;
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.15 : 0.87;
+        setZoom(viewZoom * factor, e.clientX, e.clientY);
+      }, { passive: false });
+
+      document.getElementById('zoomInBtn').addEventListener('click', () => setZoom(viewZoom + 0.35));
+      document.getElementById('zoomOutBtn').addEventListener('click', () => setZoom(viewZoom - 0.35));
+      document.getElementById('zoomResetBtn').addEventListener('click', () => { viewZoom = 1; panX = 0; panY = 0; applyViewTransform(); });
+
+      // Fine nudge buttons (1cm / 5cm)
+      document.getElementById('nudgeStepBtn').addEventListener('click', (e) => {
+        nudgeStep = nudgeStep === 1 ? 5 : 1;
+        e.currentTarget.textContent = nudgeStep + 'cm';
+      });
+      document.querySelectorAll('.nudge-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = items.find((i) => i.id === selectedId);
+          if (!item) return;
+          pushUndo();
+          const dir = btn.dataset.nudge;
+          if (dir === 'left') item.x -= nudgeStep;
+          if (dir === 'right') item.x += nudgeStep;
+          if (dir === 'up') item.y -= nudgeStep;
+          if (dir === 'down') item.y += nudgeStep;
+          const sz = effectiveSize(item);
+          item.x = Math.max(-20, Math.min(room.width - sz.w + 20, Math.round(item.x)));
+          item.y = Math.max(-20, Math.min(room.depth - sz.d + 20, Math.round(item.y)));
+          saveItem(item);
+          renderRoom();
+        });
+      });
+
+      document.getElementById('snapBtn').classList.add('active');
+      document.getElementById('snapBtn').textContent = '5cm 자석';
+      document.getElementById('snapBtn').addEventListener('click', (e) => {
+        snap5cm = !snap5cm;
+        e.currentTarget.classList.toggle('active', snap5cm);
+        e.currentTarget.textContent = snap5cm ? '5cm 자석' : '1cm 세밀';
+      });
+
+      document.getElementById('undoBtn').addEventListener('click', () => {
+        if (undoStack.length === 0) return;
+        const prev = JSON.parse(undoStack.pop());
+        room = prev.room;
+        openings = prev.openings;
+        items = prev.items;
+        selectedId = null;
+        saveRoom();
+        saveOpenings();
+        saveAllItems();
+        document.getElementById('undoBtn').disabled = undoStack.length === 0;
+        renderRoom();
+        renderRoomInputsAndOpenings();
+        renderColorSwatches();
+        renderStyles();
+      });
+
+      document.getElementById('btnRotate').addEventListener('click', () => {
+        const item = items.find((i) => i.id === selectedId);
+        if (!item) return;
+        pushUndo();
+        item.rot = (item.rot + 90) % 360;
+        saveItem(item);
+        renderRoom();
+      });
+
+      document.getElementById('btnDuplicate').addEventListener('click', () => {
+        const item = items.find((i) => i.id === selectedId);
+        if (!item) return;
+        pushUndo();
+        const copy = { ...item, id: uid('f'), x: Math.min(room.width - 40, item.x + 15), y: Math.min(room.depth - 40, item.y + 15) };
+        items.push(copy);
+        selectedId = copy.id;
+        saveAllItems();
+        renderRoom();
+      });
+
+      document.getElementById('btnDelete').addEventListener('click', () => {
+        if (!selectedId) return;
+        pushUndo();
+        items = items.filter((i) => i.id !== selectedId);
+        selectedId = null;
+        saveAllItems();
+        renderRoom();
+      });
+
+      // Edit Size Modal
+      const modal = document.getElementById('editModal');
+      document.getElementById('btnEditSize').addEventListener('click', () => {
+        const item = items.find((i) => i.id === selectedId);
+        if (!item) return;
+        document.getElementById('editName').value = item.name;
+        document.getElementById('editW').value = item.w;
+        document.getElementById('editD').value = item.d;
+        modal.classList.add('open');
+      });
+      document.getElementById('editCancel').addEventListener('click', () => modal.classList.remove('open'));
+      document.getElementById('editSave').addEventListener('click', () => {
+        const item = items.find((i) => i.id === selectedId);
+        if (!item) return;
+        pushUndo();
+        item.name = (document.getElementById('editName').value || item.name).trim();
+        item.w = Math.max(20, Math.min(600, Number(document.getElementById('editW').value) || item.w));
+        item.d = Math.max(20, Math.min(600, Number(document.getElementById('editD').value) || item.d));
+        saveItem(item);
+        modal.classList.remove('open');
+        renderRoom();
+      });
+
+      // Custom Furniture Add
+      document.getElementById('addCustomBtn').addEventListener('click', () => {
+        const name = (document.getElementById('newName').value || '내 가구').trim();
+        const w = Math.max(20, Math.min(600, Number(document.getElementById('newW').value) || 80));
+        const d = Math.max(20, Math.min(600, Number(document.getElementById('newD').value) || 50));
+        const shape = document.getElementById('newShape').value;
+        const color = document.getElementById('newColor').value;
+
+        pushUndo();
+        const newItem = {
+          id: uid('f'),
+          name,
+          w,
+          d,
+          x: Math.max(10, Math.round((room.width - w) / 2 / 5) * 5),
+          y: Math.max(10, Math.round((room.depth - d) / 2 / 5) * 5),
+          rot: 0,
+          color,
+          shape
+        };
+        items.push(newItem);
+        selectedId = newItem.id;
+        document.getElementById('newName').value = '';
+        saveAllItems();
+        renderRoom();
+      });
+
+      // Room dimensions
+      document.getElementById('applyRoomBtn').addEventListener('click', () => {
+        const w = Math.max(150, Math.min(1000, Number(document.getElementById('roomWInput').value) || room.width));
+        const d = Math.max(150, Math.min(1000, Number(document.getElementById('roomDInput').value) || room.depth));
+        pushUndo();
+        room.width = w;
+        room.depth = d;
+        saveRoom();
+        renderRoom();
+      });
+
+      // Add opening
+      document.getElementById('addOpeningBtn').addEventListener('click', () => {
+        const type = document.getElementById('opType').value;
+        const wall = document.getElementById('opWall').value;
+        const width = Math.max(40, Math.min(500, Number(document.getElementById('opWidth').value) || 90));
+        const offset = Math.max(0, Math.min(800, Number(document.getElementById('opOffset').value) || 0));
+        pushUndo();
+        openings.push({ id: uid('op'), type, wall, width, offset });
+        saveOpenings();
+        renderRoom();
+        renderRoomInputsAndOpenings();
+      });
+
+      // ---------- 360° Interactive 3D Housewarming View (pure Canvas 3D) ----------
+      const cam3d = {
+        yaw: 0.78,      // radians around vertical Z axis
+        pitch: 0.56,    // radians elevation from horizon
+        dist: 760,      // cm distance from room center
+        targetZ: 55,
+        mood: 'day',    // 'day' | 'sunset' | 'night'
+        tour: false,
+        velYaw: 0,
+        velPitch: 0
+      };
+      let v3dRaf = null;
+      let lastTourTs = 0;
+
+      function rgbStr(rgb, a) {
+        return a === undefined
+          ? 'rgb(' + Math.round(rgb.r) + ',' + Math.round(rgb.g) + ',' + Math.round(rgb.b) + ')'
+          : 'rgba(' + Math.round(rgb.r) + ',' + Math.round(rgb.g) + ',' + Math.round(rgb.b) + ',' + a.toFixed(3) + ')';
+      }
+
+      function shadeColor3D(hex, factor, tintHex, tintAmt) {
+        let c = hexToRgb(hex);
+        if (tintHex && tintAmt) {
+          const t = hexToRgb(tintHex);
+          c = {
+            r: c.r + (t.r - c.r) * tintAmt,
+            g: c.g + (t.g - c.g) * tintAmt,
+            b: c.b + (t.b - c.b) * tintAmt
+          };
+        }
+        return {
+          r: Math.max(0, Math.min(255, c.r * factor)),
+          g: Math.max(0, Math.min(255, c.g * factor)),
+          b: Math.max(0, Math.min(255, c.b * factor))
+        };
+      }
+
+      function build3DRenderer(ctx, cw, ch) {
+        const W = room.width;
+        const D = room.depth;
+        const H = WALL_H;
+        const cx0 = W / 2;
+        const cy0 = D / 2;
+        const cz0 = cam3d.targetZ;
+
+        // Mood lighting parameters
+        const mood = cam3d.mood;
+        const moodCfg = mood === 'sunset'
+          ? { skyTop: '#3B4268', skyMid: '#D97B59', skyBot: '#F6C28B', ambient: 0.50, sun: 0.55, tint: '#FFB685', tintAmt: 0.22, lightDir: [0.65, -0.45, 0.6], winGlow: '#FFD9A8', lampOn: 0.5 }
+          : mood === 'night'
+          ? { skyTop: '#0E1322', skyMid: '#1C2640', skyBot: '#2E3B5C', ambient: 0.36, sun: 0.38, tint: '#7A96D1', tintAmt: 0.18, lightDir: [0.35, 0.35, 0.87], winGlow: '#2A3F66', lampOn: 1.0 }
+          : { skyTop: '#B9D3EE', skyMid: '#DCE8F2', skyBot: '#EFECE6', ambient: 0.58, sun: 0.44, tint: '#FFF6E8', tintAmt: 0.08, lightDir: [0.55, -0.35, 0.76], winGlow: '#E8F4FF', lampOn: 0.0 };
+
+        // Background sky gradient
+        const bg = ctx.createLinearGradient(0, 0, 0, ch);
+        bg.addColorStop(0, moodCfg.skyTop);
+        bg.addColorStop(0.55, moodCfg.skyMid);
+        bg.addColorStop(1, moodCfg.skyBot);
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, cw, ch);
+
+        // Camera basis
+        const cosP = Math.cos(cam3d.pitch);
+        const sinP = Math.sin(cam3d.pitch);
+        const cosY = Math.cos(cam3d.yaw);
+        const sinY = Math.sin(cam3d.yaw);
+        const camX = cx0 + cam3d.dist * cosP * cosY;
+        const camY = cy0 + cam3d.dist * cosP * sinY;
+        const camZ = Math.max(28, cz0 + cam3d.dist * sinP);
+
+        // Forward vector from camera to target
+        let fx = cx0 - camX, fy = cy0 - camY, fz = cz0 - camZ;
+        const fl = Math.hypot(fx, fy, fz) || 1;
+        fx /= fl; fy /= fl; fz /= fl;
+
+        // Right vector = normalize(forward x up(0,0,1))
+        let rx = fy, ry = -fx, rz = 0;
+        const rl = Math.hypot(rx, ry) || 1;
+        rx /= rl; ry /= rl;
+
+        // True Up = right x forward
+        const ux = ry * fz - rz * fy;
+        const uy = rz * fx - rx * fz;
+        const uz = rx * fy - ry * fx;
+
+        const fov = Math.min(cw, ch) * 1.18;
+        const halfW = cw / 2;
+        const halfH = ch / 2;
+
+        function project(px, py, pz) {
+          const dx = px - camX;
+          const dy = py - camY;
+          const dz = pz - camZ;
+          const zCam = dx * fx + dy * fy + dz * fz;
+          if (zCam < 18) return null;
+          const xCam = dx * rx + dy * ry + dz * rz;
+          const yCam = dx * ux + dy * uy + dz * uz;
+          return {
+            x: halfW + (xCam / zCam) * fov,
+            y: halfH - (yCam / zCam) * fov,
+            z: zCam
+          };
+        }
+
+        const lDir = moodCfg.lightDir;
+        const lLen = Math.hypot(lDir[0], lDir[1], lDir[2]) || 1;
+        const lx = lDir[0] / lLen, ly = lDir[1] / lLen, lz = lDir[2] / lLen;
+
+        const faces = [];
+
+        function pushPoly(pts, colorHex, opts) {
+          opts = opts || {};
+          const proj = [];
+          let zSum = 0;
+          for (let i = 0; i < pts.length; i++) {
+            const p = project(pts[i][0], pts[i][1], pts[i][2]);
+            if (!p) return;
+            proj.push(p);
+            zSum += p.z;
+          }
+          let shadeF = opts.flat ? 1 : moodCfg.ambient;
+          if (!opts.flat && pts.length >= 3) {
+            const a = pts[0], b = pts[1], c = pts[2];
+            const e1x = b[0] - a[0], e1y = b[1] - a[1], e1z = b[2] - a[2];
+            const e2x = c[0] - a[0], e2y = c[1] - a[1], e2z = c[2] - a[2];
+            let nx = e1y * e2z - e1z * e2y;
+            let ny = e1z * e2x - e1x * e2z;
+            let nz = e1x * e2y - e1y * e2x;
+            const nl = Math.hypot(nx, ny, nz) || 1;
+            nx /= nl; ny /= nl; nz /= nl;
+            const ndotl = Math.abs(nx * lx + ny * ly + nz * lz);
+            const upBias = Math.abs(nz) * 0.14;
+            shadeF = Math.min(1.18, moodCfg.ambient + moodCfg.sun * ndotl + upBias);
+          }
+          if (opts.shadeMul) shadeF *= opts.shadeMul;
+          const fill = opts.rawFill || rgbStr(shadeColor3D(colorHex, shadeF, moodCfg.tint, opts.noTint ? 0 : moodCfg.tintAmt), opts.alpha);
+          faces.push({
+            proj,
+            z: (zSum / proj.length) + (opts.zBias || 0),
+            fill,
+            stroke: opts.stroke || null,
+            lineWidth: opts.lineWidth || 0.75
+          });
+        }
+
+        function pushBox(x, y, z, w, d, h, colorHex, opts) {
+          opts = opts || {};
+          const x2 = x + w, y2 = y + d, z2 = z + h;
+          const cTop = opts.topColor || colorHex;
+          const cSide = opts.sideColor || colorHex;
+          const stroke = opts.stroke || 'rgba(40,25,12,0.10)';
+          // Bottom only when elevated
+          if (z > 0.5) pushPoly([[x, y, z], [x2, y, z], [x2, y2, z], [x, y2, z]], cSide, { shadeMul: 0.72, stroke });
+          // Top
+          pushPoly([[x, y, z2], [x2, y, z2], [x2, y2, z2], [x, y2, z2]], cTop, { shadeMul: 1.06, stroke, alpha: opts.alpha, rawFill: opts.topRaw });
+          // 4 sides
+          pushPoly([[x, y, z], [x2, y, z], [x2, y, z2], [x, y, z2]], cSide, { shadeMul: 0.92, stroke, alpha: opts.alpha });
+          pushPoly([[x, y2, z], [x2, y2, z], [x2, y2, z2], [x, y2, z2]], cSide, { shadeMul: 0.85, stroke, alpha: opts.alpha });
+          pushPoly([[x, y, z], [x, y2, z], [x, y2, z2], [x, y, z2]], cSide, { shadeMul: 0.96, stroke, alpha: opts.alpha });
+          pushPoly([[x2, y, z], [x2, y2, z], [x2, y2, z2], [x2, y, z2]], cSide, { shadeMul: 0.82, stroke, alpha: opts.alpha });
+        }
+
+        function pushCylinder(cx, cy, z, r, h, colorHex, segs, opts) {
+          segs = segs || 12;
+          opts = opts || {};
+          const topPts = [];
+          for (let i = 0; i < segs; i++) {
+            const a1 = (i / segs) * Math.PI * 2;
+            const a2 = ((i + 1) / segs) * Math.PI * 2;
+            const x1 = cx + Math.cos(a1) * r, y1 = cy + Math.sin(a1) * r;
+            const x2 = cx + Math.cos(a2) * r, y2 = cy + Math.sin(a2) * r;
+            pushPoly([[x1, y1, z], [x2, y2, z], [x2, y2, z + h], [x1, y1, z + h]], colorHex, { shadeMul: 0.90 + 0.14 * Math.cos(a1 - 0.6), stroke: opts.stroke || 'rgba(0,0,0,0.06)' });
+            topPts.push([x1, y1, z + h]);
+          }
+          pushPoly(topPts, opts.topColor || colorHex, { shadeMul: 1.08, stroke: opts.stroke || 'rgba(0,0,0,0.08)' });
+        }
+
+        // Room base slab (floating architectural diorama plinth)
+        const pad = 10;
+        pushBox(-pad, -pad, -18, W + pad * 2, D + pad * 2, 18, shade(room.floor, -0.35), {
+          topColor: room.floor,
+          stroke: 'rgba(30,20,10,0.12)'
+        });
+
+        // Floor wood plank / tile lines
+        const floorGrid = 36;
+        for (let fy2 = 0; fy2 < D; fy2 += floorGrid) {
+          const yEnd = Math.min(D, fy2 + floorGrid);
+          const alt = (Math.floor(fy2 / floorGrid) % 2 === 0) ? 0.985 : 1.02;
+          pushPoly([[0, fy2, 0.3], [W, fy2, 0.3], [W, yEnd, 0.3], [0, yEnd, 0.3]], room.floor, {
+            shadeMul: alt,
+            stroke: 'rgba(60,40,20,0.08)',
+            lineWidth: 0.6,
+            zBias: 20
+          });
+        }
+
+        // Soft sunlit patch from top/left windows onto floor
+        if (mood !== 'night') {
+          openings.forEach((op) => {
+            if (op.type !== 'window') return;
+            const len = (op.wall === 'top' || op.wall === 'bottom') ? W : D;
+            const sp = clampSpan(op, len);
+            const patchFill = mood === 'sunset' ? 'rgba(255,195,125,0.22)' : 'rgba(255,250,232,0.24)';
+            if (op.wall === 'top') {
+              pushPoly([[sp.a, 0, 0.7], [sp.b, 0, 0.7], [sp.b + 45, 130, 0.7], [sp.a + 45, 130, 0.7]], '#FFF', { flat: true, rawFill: patchFill, zBias: 15 });
+            } else if (op.wall === 'left') {
+              pushPoly([[0, sp.a, 0.7], [0, sp.b, 0.7], [130, sp.b + 40, 0.7], [130, sp.a + 40, 0.7]], '#FFF', { flat: true, rawFill: patchFill, zBias: 15 });
+            } else if (op.wall === 'right') {
+              pushPoly([[W, sp.a, 0.7], [W, sp.b, 0.7], [W - 120, sp.b - 30, 0.7], [W - 120, sp.a - 30, 0.7]], '#FFF', { flat: true, rawFill: patchFill, zBias: 15 });
+            } else if (op.wall === 'bottom') {
+              pushPoly([[sp.a, D, 0.7], [sp.b, D, 0.7], [sp.b - 30, D - 120, 0.7], [sp.a - 30, D - 120, 0.7]], '#FFF', { flat: true, rawFill: patchFill, zBias: 15 });
+            }
+          });
+        }
+
+        // Walls with automatic cutaway based on camera position!
+        const wallH = H;
+        const cutH = 18;
+        const showTop = camY > cy0 - 20;      // y = 0 wall
+        const showBottom = camY < cy0 + 20;   // y = D wall
+        const showLeft = camX > cx0 - 20;     // x = 0 wall
+        const showRight = camX < cx0 + 20;    // x = W wall
+
+        function drawWall(wall, full) {
+          const wh = full ? wallH : cutH;
+          const wt = WALL_T;
+          const wCol = room.wall;
+          const baseCol = shade(room.floor, -0.18);
+          if (wall === 'top') {
+            pushBox(-wt, -wt, 0, W + wt * 2, wt, wh, wCol, { stroke: 'rgba(50,35,20,0.09)' });
+            if (full) pushBox(0, 0, 0, W, 1.5, 11, baseCol, { stroke: 'rgba(0,0,0,0.05)' });
+          } else if (wall === 'bottom') {
+            pushBox(-wt, D, 0, W + wt * 2, wt, wh, wCol, { stroke: 'rgba(50,35,20,0.09)' });
+            if (full) pushBox(0, D - 1.5, 0, W, 1.5, 11, baseCol, { stroke: 'rgba(0,0,0,0.05)' });
+          } else if (wall === 'left') {
+            pushBox(-wt, 0, 0, wt, D, wh, wCol, { stroke: 'rgba(50,35,20,0.09)' });
+            if (full) pushBox(0, 0, 0, 1.5, D, 11, baseCol, { stroke: 'rgba(0,0,0,0.05)' });
+          } else if (wall === 'right') {
+            pushBox(W, 0, 0, wt, D, wh, wCol, { stroke: 'rgba(50,35,20,0.09)' });
+            if (full) pushBox(W - 1.5, 0, 0, 1.5, D, 11, baseCol, { stroke: 'rgba(0,0,0,0.05)' });
+          }
+
+          if (!full) return;
+          // Render openings on visible full walls
+          openings.filter((o) => o.wall === wall).forEach((op) => {
+            const len = (wall === 'top' || wall === 'bottom') ? W : D;
+            const sp = clampSpan(op, len);
+            const z1 = op.type === 'door' ? 0 : WIN_SILL;
+            const z2 = op.type === 'door' ? Math.min(DOOR_H, wh - 6) : Math.min(WIN_TOP, wh - 10);
+            const offIn = (wall === 'top' || wall === 'left') ? 2.2 : -2.2;
+            const mkQuad = (u1, u2, za, zb, nudge) => {
+              if (wall === 'top') return [[u1, nudge, za], [u2, nudge, za], [u2, nudge, zb], [u1, nudge, zb]];
+              if (wall === 'bottom') return [[u1, D + nudge, za], [u2, D + nudge, za], [u2, D + nudge, zb], [u1, D + nudge, zb]];
+              if (wall === 'left') return [[nudge, u1, za], [nudge, u2, za], [nudge, u2, zb], [nudge, u1, zb]];
+              return [[W + nudge, u1, za], [W + nudge, u2, za], [W + nudge, u2, zb], [W + nudge, u1, zb]];
+            };
+            if (op.type === 'window') {
+              // Frame
+              pushPoly(mkQuad(sp.a - 4, sp.b + 4, z1 - 4, z2 + 4, offIn * 0.55), '#F3EFE9', { stroke: 'rgba(60,40,20,0.2)', zBias: -3 });
+              // Glass sky glow
+              pushPoly(mkQuad(sp.a + 1, sp.b - 1, z1 + 1, z2 - 1, offIn * 0.9), moodCfg.winGlow, { flat: true, rawFill: moodCfg.winGlow, stroke: 'rgba(120,150,180,0.35)', zBias: -5 });
+              // Center mullion
+              const mid = (sp.a + sp.b) / 2;
+              pushPoly(mkQuad(mid - 2, mid + 2, z1, z2, offIn * 1.15), '#F7F4EE', { zBias: -6 });
+              const zMid = (z1 + z2) / 2;
+              pushPoly(mkQuad(sp.a, sp.b, zMid - 1.5, zMid + 1.5, offIn * 1.15), '#F7F4EE', { zBias: -6 });
+            } else {
+              // Door frame + panel + handle
+              pushPoly(mkQuad(sp.a - 4, sp.b + 4, z1, z2 + 4, offIn * 0.55), '#E8E0D4', { stroke: 'rgba(60,40,20,0.2)', zBias: -3 });
+              pushPoly(mkQuad(sp.a + 1, sp.b - 1, z1, z2 - 1, offIn * 0.9), '#D8C5AD', { stroke: 'rgba(70,45,25,0.28)', zBias: -5 });
+              const hx = sp.b - 12;
+              pushPoly(mkQuad(hx - 3, hx + 3, 94, 102, offIn * 1.35), '#C5A059', { flat: true, zBias: -7 });
+            }
+          });
+        }
+
+        drawWall('top', showTop);
+        drawWall('bottom', showBottom);
+        drawWall('left', showLeft);
+        drawWall('right', showRight);
+
+        // Furniture 3D models + soft floor shadows
+        const shadowFill = mood === 'night' ? 'rgba(0,0,0,0.38)' : 'rgba(40,25,10,0.16)';
+        items.forEach((it) => {
+          const sz = effectiveSize(it);
+          const x = it.x, y = it.y, w = sz.w, d = sz.d;
+          const nm = it.name || '';
+          const col = it.color || '#D8B384';
+
+          if (it.shape === 'rug') {
+            pushPoly([[x, y, 0.8], [x + w, y, 0.8], [x + w, y + d, 0.8], [x, y + d, 0.8]], col, {
+              stroke: shade(col, -0.22),
+              lineWidth: 1.5,
+              zBias: 12
+            });
+            pushPoly([[x + 6, y + 6, 1.0], [x + w - 6, y + 6, 1.0], [x + w - 6, y + d - 6, 1.0], [x + 6, y + d - 6, 1.0]], shade(col, 0.08), {
+              stroke: shade(col, -0.14),
+              lineWidth: 0.7,
+              zBias: 10
+            });
+            return;
+          }
+
+          // Contact shadow slightly shifted away from sun
+          pushPoly([[x + 4, y + 4, 0.9], [x + w + 8, y + 4, 0.9], [x + w + 8, y + d + 8, 0.9], [x + 4, y + d + 8, 0.9]], '#000', {
+            flat: true,
+            rawFill: shadowFill,
+            zBias: 14
+          });
+
+          if (/침대/.test(nm)) {
+            const wood = '#C4A27E';
+            const isWide = Math.max(w, d) >= 140 && Math.min(w, d) >= 135;
+            // Frame
+            pushBox(x, y, 0, w, d, 22, wood);
+            // Headboard (along shorter/top edge based on rot)
+            if (it.rot % 180 === 0) {
+              pushBox(x, y, 22, w, 9, 68, shade(wood, -0.08));
+              // Mattress
+              pushBox(x + 4, y + 10, 22, w - 8, d - 14, 18, '#F8F6F2');
+              // Blanket / duvet
+              pushBox(x + 2, y + d * 0.38, 25, w - 4, d * 0.62, 18, col);
+              // Folded trim
+              pushBox(x + 2, y + d * 0.35, 39, w - 4, 12, 6, shade(col, 0.25));
+              // Pillows
+              if (isWide) {
+                const pw = (w - 28) / 2;
+                pushBox(x + 10, y + 16, 40, pw, 32, 12, '#FFFFFF');
+                pushBox(x + 18 + pw, y + 16, 40, pw, 32, 12, '#FFFFFF');
+              } else {
+                pushBox(x + 14, y + 16, 40, w - 28, 32, 12, '#FFFFFF');
+              }
+            } else {
+              pushBox(x, y, 22, 9, d, 68, shade(wood, -0.08));
+              pushBox(x + 10, y + 4, 22, w - 14, d - 8, 18, '#F8F6F2');
+              pushBox(x + w * 0.38, y + 2, 25, w * 0.62, d - 4, 18, col);
+              pushBox(x + w * 0.35, y + 2, 39, 12, d - 4, 6, shade(col, 0.25));
+              if (isWide) {
+                const pd = (d - 28) / 2;
+                pushBox(x + 16, y + 10, 40, 32, pd, 12, '#FFFFFF');
+                pushBox(x + 16, y + 18 + pd, 40, 32, pd, 12, '#FFFFFF');
+              } else {
+                pushBox(x + 16, y + 14, 40, 32, d - 28, 12, '#FFFFFF');
+              }
+            }
+          } else if (/소파/.test(nm)) {
+            pushBox(x, y, 0, w, d, 12, '#6E5A47');
+            pushBox(x, y, 12, w, d, 26, col);
+            if (it.rot % 180 === 0) {
+              pushBox(x, y, 38, w, 18, 38, shade(col, -0.08));
+              pushBox(x, y + 18, 38, 14, d - 20, 20, shade(col, -0.05));
+              pushBox(x + w - 14, y + 18, 38, 14, d - 20, 20, shade(col, -0.05));
+              // Throw pillow
+              pushBox(x + 20, y + 22, 38, 22, 16, 22, '#EFE6D5');
+            } else {
+              pushBox(x, y, 38, 18, d, 38, shade(col, -0.08));
+              pushBox(x + 18, y, 38, w - 20, 14, 20, shade(col, -0.05));
+              pushBox(x + 18, y + d - 14, 38, w - 20, 14, 20, shade(col, -0.05));
+              pushBox(x + 22, y + 20, 38, 16, 22, 22, '#EFE6D5');
+            }
+          } else if (/책상|테이블/.test(nm)) {
+            const lh = 70;
+            const lw = 5;
+            // 4 legs
+            pushBox(x + 4, y + 4, 0, lw, lw, lh, shade(col, -0.25));
+            pushBox(x + w - 9, y + 4, 0, lw, lw, lh, shade(col, -0.25));
+            pushBox(x + 4, y + d - 9, 0, lw, lw, lh, shade(col, -0.25));
+            pushBox(x + w - 9, y + d - 9, 0, lw, lw, lh, shade(col, -0.25));
+            // Tabletop
+            pushBox(x, y, lh, w, d, 6, col);
+            // Monitor + desk lamp
+            const mw = Math.min(48, w * 0.45);
+            const mx = x + (w - mw) / 2;
+            const my = y + 10;
+            pushBox(mx + mw / 2 - 4, my, lh + 6, 8, 8, 14, '#3A3A3D');
+            pushBox(mx, my + 2, lh + 18, mw, 4, 28, '#2C2C2E', {
+              topRaw: mood === 'night' ? '#8AC4FF' : '#5F7E9B'
+            });
+            // Glowing screen face
+            pushPoly([[mx + 2, my + 6.5, lh + 20], [mx + mw - 2, my + 6.5, lh + 20], [mx + mw - 2, my + 6.5, lh + 44], [mx + 2, my + 6.5, lh + 44]], '#FFF', {
+              flat: true,
+              rawFill: mood === 'night' ? '#8AC4FF' : '#DCEBFF',
+              zBias: -8
+            });
+            // Small desk lamp
+            const lampGlow = moodCfg.lampOn > 0.3 ? '#FFE6A0' : '#F3ECE1';
+            pushCylinder(x + w - 16, y + 14, lh + 6, 5, 16, '#C8A882', 8);
+            pushCylinder(x + w - 16, y + 14, lh + 22, 9, 10, lampGlow, 8, { topColor: lampGlow });
+          } else if (/의자/.test(nm)) {
+            const cx2 = x + w / 2, cy2 = y + d / 2;
+            const r = Math.min(w, d) * 0.42;
+            pushCylinder(cx2, cy2, 0, r * 0.55, 6, '#3D3D40', 8);
+            pushCylinder(cx2, cy2, 6, 3.5, 36, '#5A5A5E', 8);
+            pushCylinder(cx2, cy2, 42, r, 7, col, 12);
+            pushBox(cx2 - r * 0.78, cy2 + r * 0.52, 49, r * 1.56, 7, 32, shade(col, -0.06));
+          } else if (/옷장/.test(nm)) {
+            const oh = 192;
+            pushBox(x, y, 0, w, d, oh, col);
+            pushBox(x - 1, y - 1, oh, w + 2, d + 2, 6, shade(col, -0.08));
+            // Door seam + handles
+            if (it.rot % 180 === 0) {
+              const mid = x + w / 2;
+              pushPoly([[mid - 0.8, y + d + 0.6, 8], [mid + 0.8, y + d + 0.6, 8], [mid + 0.8, y + d + 0.6, oh - 6], [mid - 0.8, y + d + 0.6, oh - 6]], '#555', { flat: true, rawFill: 'rgba(60,40,20,0.28)', zBias: -5 });
+              pushBox(mid - 8, y + d + 0.5, 92, 3, 2.5, 22, '#B69454');
+              pushBox(mid + 5, y + d + 0.5, 92, 3, 2.5, 22, '#B69454');
+            }
+          } else if (/서랍장/.test(nm)) {
+            const dh = 86;
+            pushBox(x, y, 0, w, d, dh, col);
+            for (let k = 1; k <= 2; k++) {
+              const zz = (dh / 3) * k;
+              pushPoly([[x + 3, y + d + 0.6, zz], [x + w - 3, y + d + 0.6, zz], [x + w - 3, y + d + 0.6, zz + 1.5], [x + 3, y + d + 0.6, zz + 1.5]], '#000', { flat: true, rawFill: 'rgba(60,40,20,0.25)', zBias: -5 });
+            }
+          } else if (/화장대/.test(nm)) {
+            pushBox(x, y, 0, w, d, 74, col);
+            // Mirror
+            pushBox(x + w * 0.2, y + 6, 74, w * 0.6, 4, 52, '#E6D8C5');
+            pushPoly([[x + w * 0.23, y + 10.5, 78], [x + w * 0.77, y + 10.5, 78], [x + w * 0.77, y + 10.5, 122], [x + w * 0.23, y + 10.5, 122]], '#E2EFF8', { flat: true, rawFill: mood === 'night' ? '#4F6282' : '#D9ECF7', zBias: -6 });
+          } else if (/책장/.test(nm)) {
+            const bh = 160;
+            pushBox(x, y, 0, w, d, bh, col);
+            const books = ['#C86D44', '#5C7B63', '#DDA448', '#5E7C99', '#B9B1C8', '#EFE6D5'];
+            for (let row = 0; row < 4; row++) {
+              const rz2 = 16 + row * 34;
+              for (let bx = x + 6; bx < x + w - 12; bx += 11) {
+                const bc = books[(Math.floor(bx) + row) % books.length];
+                pushBox(bx, y + 4, rz2, 8, d - 6, 22 + ((Math.floor(bx) + row) % 5), bc);
+              }
+            }
+          } else if (/협탁/.test(nm)) {
+            pushBox(x, y, 0, w, d, 50, col);
+            const lampC = moodCfg.lampOn > 0.3 ? '#FFE499' : '#FAF3E7';
+            pushCylinder(x + w / 2, y + d / 2, 50, 6, 12, '#C8A882', 8);
+            pushCylinder(x + w / 2, y + d / 2, 62, 11, 14, lampC, 8, { topColor: lampC });
+          } else if (/화분|식물/.test(nm)) {
+            const cx2 = x + w / 2, cy2 = y + d / 2;
+            const pr = Math.min(w, d) * 0.38;
+            pushCylinder(cx2, cy2, 0, pr, 28, '#C87D55', 10, { topColor: '#5B4636' });
+            pushCylinder(cx2, cy2, 28, 2.5, 22, '#6A513B', 6);
+            pushCylinder(cx2, cy2, 46, pr * 1.18, 22, '#6E9B6E', 10, { topColor: '#82B07F' });
+            pushCylinder(cx2 + pr * 0.35, cy2 - pr * 0.25, 58, pr * 0.85, 18, '#7AA876', 9, { topColor: '#93C18D' });
+          } else if (it.shape === 'circle') {
+            pushCylinder(x + w / 2, y + d / 2, 0, Math.min(w, d) / 2, heightFor(it), col, 14);
+          } else {
+            pushBox(x, y, 0, w, d, heightFor(it), col);
+          }
+        });
+
+        // Sort back to front (painter's algorithm)
+        faces.sort((a, b) => b.z - a.z);
+
+        for (let i = 0; i < faces.length; i++) {
+          const f = faces[i];
+          ctx.beginPath();
+          ctx.moveTo(f.proj[0].x, f.proj[0].y);
+          for (let j = 1; j < f.proj.length; j++) {
+            ctx.lineTo(f.proj[j].x, f.proj[j].y);
+          }
+          ctx.closePath();
+          ctx.fillStyle = f.fill;
+          ctx.fill();
+          if (f.stroke) {
+            ctx.strokeStyle = f.stroke;
+            ctx.lineWidth = f.lineWidth;
+            ctx.stroke();
+          }
+        }
+      }
+
+      function render3D() {
+        const canvas = document.getElementById('scene3d');
+        const frame = document.getElementById('view3dFrame');
+        if (!canvas || !frame || viewMode !== '3d') return;
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const w = Math.max(240, frame.clientWidth);
+        const h = Math.max(220, frame.clientHeight);
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        build3DRenderer(ctx, w, h);
+
+        const deg = (((Math.round(cam3d.yaw * 180 / Math.PI)) % 360) + 360) % 360;
+        const pill = document.getElementById('v3dAnglePill');
+        if (pill) pill.textContent = cam3d.tour ? '360° 집들이 투어 중 · ' + deg + '°' : '시점 ' + deg + '° · 드래그 회전';
+      }
+
+      function tick3D(ts) {
+        if (viewMode !== '3d') { v3dRaf = null; return; }
+        let moving = false;
+        if (cam3d.tour) {
+          const dt = lastTourTs ? Math.min(0.05, (ts - lastTourTs) / 1000) : 0.016;
+          cam3d.yaw += dt * 0.42;
+          moving = true;
+        } else if (Math.abs(cam3d.velYaw) > 0.0005 || Math.abs(cam3d.velPitch) > 0.0005) {
+          cam3d.yaw += cam3d.velYaw;
+          cam3d.pitch = Math.max(0.14, Math.min(1.42, cam3d.pitch + cam3d.velPitch));
+          cam3d.velYaw *= 0.88;
+          cam3d.velPitch *= 0.88;
+          moving = true;
+        }
+        lastTourTs = ts;
+        render3D();
+        if (moving) {
+          v3dRaf = requestAnimationFrame(tick3D);
+        } else {
+          v3dRaf = null;
+          lastTourTs = 0;
+        }
+      }
+
+      function kick3D() {
+        if (!v3dRaf) v3dRaf = requestAnimationFrame(tick3D);
+      }
+
+      function setViewMode(mode) {
+        viewMode = mode;
+        document.getElementById('mode2dBtn').classList.toggle('active', mode === '2d');
+        document.getElementById('mode3dBtn').classList.toggle('active', mode === '3d');
+        document.getElementById('photoFrame').classList.toggle('hidden', mode === '3d');
+        document.getElementById('view3dWrap').classList.toggle('active', mode === '3d');
+        document.getElementById('stageTip').textContent = mode === '3d'
+          ? '손가락으로 360° 돌려 보고, 두 손가락으로 확대해 보세요'
+          : '두 손가락으로 확대하고 가구를 세밀하게 옮겨 보세요';
+        if (mode === '3d') {
+          cam3d.dist = Math.max(420, Math.min(1150, Math.max(room.width, room.depth) * 1.95));
+          kick3D();
+        } else {
+          cam3d.tour = false;
+          document.getElementById('tourBtn').classList.remove('active');
+          document.getElementById('tourBtn').textContent = '▶ 360° 투어';
+          renderRoom();
+        }
+      }
+
+      document.getElementById('mode2dBtn').addEventListener('click', () => setViewMode('2d'));
+      document.getElementById('mode3dBtn').addEventListener('click', () => setViewMode('3d'));
+
+      // 3D orbit drag & pinch zoom
+      const v3dCanvas = document.getElementById('scene3d');
+      const v3dPtrs = new Map();
+      let v3dPinchDist = 0;
+      let v3dPinchStartDistCam = 760;
+
+      v3dCanvas.addEventListener('pointerdown', (e) => {
+        v3dCanvas.setPointerCapture(e.pointerId);
+        v3dPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (cam3d.tour) {
+          cam3d.tour = false;
+          const tb = document.getElementById('tourBtn');
+          tb.classList.remove('active');
+          tb.textContent = '▶ 360° 투어';
+        }
+        cam3d.velYaw = 0;
+        cam3d.velPitch = 0;
+        if (v3dPtrs.size === 2) {
+          const pts = Array.from(v3dPtrs.values());
+          v3dPinchDist = Math.max(10, ptrDist(pts[0], pts[1]));
+          v3dPinchStartDistCam = cam3d.dist;
+        }
+      });
+      v3dCanvas.addEventListener('pointermove', (e) => {
+        if (!v3dPtrs.has(e.pointerId)) return;
+        const prev = v3dPtrs.get(e.pointerId);
+        const cur = { x: e.clientX, y: e.clientY };
+        v3dPtrs.set(e.pointerId, cur);
+        if (v3dPtrs.size === 2) {
+          const pts = Array.from(v3dPtrs.values());
+          const d = ptrDist(pts[0], pts[1]);
+          cam3d.dist = Math.max(240, Math.min(1400, v3dPinchStartDistCam * (v3dPinchDist / Math.max(10, d))));
+          kick3D();
+        } else if (v3dPtrs.size === 1) {
+          const dx = cur.x - prev.x;
+          const dy = cur.y - prev.y;
+          cam3d.yaw -= dx * 0.0085;
+          cam3d.pitch = Math.max(0.14, Math.min(1.42, cam3d.pitch + dy * 0.0075));
+          cam3d.velYaw = -dx * 0.004;
+          cam3d.velPitch = dy * 0.003;
+          kick3D();
+        }
+      });
+      const v3dEnd = (e) => { v3dPtrs.delete(e.pointerId); };
+      v3dCanvas.addEventListener('pointerup', v3dEnd);
+      v3dCanvas.addEventListener('pointercancel', v3dEnd);
+      v3dCanvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        cam3d.dist = Math.max(240, Math.min(1400, cam3d.dist * (e.deltaY > 0 ? 1.1 : 0.91)));
+        kick3D();
+      }, { passive: false });
+
+      document.getElementById('v3dZoomIn').addEventListener('click', () => {
+        cam3d.dist = Math.max(240, cam3d.dist * 0.82);
+        kick3D();
+      });
+      document.getElementById('v3dZoomOut').addEventListener('click', () => {
+        cam3d.dist = Math.min(1400, cam3d.dist * 1.2);
+        kick3D();
+      });
+
+      document.querySelectorAll('.v3d-btn[data-cam]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.v3d-btn[data-cam]').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          const c = btn.dataset.cam;
+          if (c === 'dollhouse') { cam3d.pitch = 0.56; cam3d.dist = Math.max(460, Math.max(room.width, room.depth) * 1.95); cam3d.targetZ = 55; }
+          if (c === 'eye') { cam3d.pitch = 0.16; cam3d.dist = Math.max(300, Math.max(room.width, room.depth) * 1.08); cam3d.targetZ = 82; }
+          if (c === 'top') { cam3d.pitch = 1.36; cam3d.dist = Math.max(520, Math.max(room.width, room.depth) * 2.05); cam3d.targetZ = 20; }
+          kick3D();
+        });
+      });
+
+      document.getElementById('tourBtn').addEventListener('click', (e) => {
+        cam3d.tour = !cam3d.tour;
+        e.currentTarget.classList.toggle('active', cam3d.tour);
+        e.currentTarget.textContent = cam3d.tour ? '⏸ 멈추기' : '▶ 360° 투어';
+        if (cam3d.tour) { lastTourTs = 0; kick3D(); }
+      });
+
+      document.querySelectorAll('.v3d-mood-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.v3d-mood-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          cam3d.mood = btn.dataset.mood;
+          kick3D();
+        });
+      });
+
+      window.addEventListener('resize', () => {
+        renderRoom();
+        if (viewMode === '3d') render3D();
+      });
+
+      if (darkMq) {
+        const onDarkChange = () => { renderScene(); renderGallery(); };
+        if (darkMq.addEventListener) darkMq.addEventListener('change', onDarkChange);
+        else if (darkMq.addListener) darkMq.addListener(onDarkChange);
+      }
+
+      // ---------- Onboarding nickname modal ----------
+      const nicknameModal = document.getElementById('nicknameModal');
+      const onboardingNick = document.getElementById('onboardingNick');
+      const onboardingNickErr = document.getElementById('onboardingNickErr');
+      const postAuthorInput = document.getElementById('postAuthor');
+
+      function openNicknameModal(fromPost) {
+        onboardingNick.value = (postAuthorInput.value || '').trim();
+        onboardingNickErr.style.display = 'none';
+        if (fromPost) {
+          onboardingNickErr.textContent = '앨범에 기록을 저장하려면 닉네임을 입력해 주세요.';
+          onboardingNickErr.style.display = 'block';
+        }
+        nicknameModal.classList.add('open');
+        setTimeout(() => { try { onboardingNick.focus(); } catch (e) {} }, 60);
+      }
+
+      function closeNicknameModal() {
+        nicknameModal.classList.remove('open');
+      }
+
+      function submitOnboardingNick() {
+        const val = (onboardingNick.value || '').trim();
+        if (!val) {
+          onboardingNickErr.textContent = '닉네임을 한 글자 이상 입력해 주세요.';
+          onboardingNickErr.style.display = 'block';
+          try { onboardingNick.focus(); } catch (e) {}
+          return;
+        }
+        try { localStorage.setItem(KEY_NICKNAME, val); } catch (e) {}
+        postAuthorInput.value = val;
+        onboardingNickErr.style.display = 'none';
+        closeNicknameModal();
+      }
+
+      document.getElementById('onboardingSaveBtn').addEventListener('click', submitOnboardingNick);
+      document.getElementById('onboardingSkipBtn').addEventListener('click', () => {
+        try { sessionStorage.setItem('myroom_nick_skipped', '1'); } catch (e) {}
+        closeNicknameModal();
+      });
+      onboardingNick.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); submitOnboardingNick(); }
+      });
+      postAuthorInput.addEventListener('change', () => {
+        const val = (postAuthorInput.value || '').trim();
+        try {
+          if (val) localStorage.setItem(KEY_NICKNAME, val);
+          else localStorage.removeItem(KEY_NICKNAME);
+        } catch (e) {}
+      });
+
+      // Init
+      loadSaved();
+      try {
+        const savedNick = (localStorage.getItem(KEY_NICKNAME) || '').trim();
+        if (savedNick) {
+          postAuthorInput.value = savedNick;
+        } else if (!sessionStorage.getItem('myroom_nick_skipped')) {
+          openNicknameModal(false);
+        }
+      } catch (e) {}
+      renderPresets();
+      renderRoomInputsAndOpenings();
+      renderColorSwatches();
+      renderStyles();
+      renderGallery();
+      renderRoom();
+    })();
+  </script>
+</body>
+</html>

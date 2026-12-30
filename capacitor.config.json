@@ -1,0 +1,21 @@
+{
+  "appId": "com.naebang.interior",
+  "appName": "내방:나도방이생겼다인테리어시뮬레이션",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#F4EBDD",
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "backgroundColor": "#F4EBDD"
+  },
+  "plugins": {
+    "Share": {
+      "dialogTitle": "내 방 이미지 공유"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "naebang",
+  "version": "1.0.0",
+  "private": true,
+  "description": "내방:나도방이생겼다인테리어시뮬레이션 — 2.5D 방 꾸미기 & 360° 3D 집들이 (오프라인 앱)",
+  "scripts": {
+    "add:ios": "cap add ios",
+    "add:android": "cap add android",
+    "sync": "cap sync",
+    "open:ios": "cap open ios",
+    "open:android": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.4",
+    "@capacitor/core": "^6.2.4",
+    "@capacitor/filesystem": "^6.0.4",
+    "@capacitor/ios": "^6.2.4",
+    "@capacitor/share": "^6.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.4"
+  }
+}

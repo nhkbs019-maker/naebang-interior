@@ -1,0 +1,88 @@
+# Codemagic CI/CD 설정 — 내방:나도방이생겼다인테리어시뮬레이션 (Capacitor 6)
+# ---------------------------------------------------------------------------
+# · 맥 없이 클라우드에서 iOS(.ipa)와 Android(.aab)를 빌드하기 위한 시작용 설정이다.
+# · 이 파일은 GitHub 저장소 루트(= app-release/my-room/ 의 내용물을 올린 곳)에 둔다.
+# · Codemagic 대시보드 > Teams > Integrations 에서 아래 연동을 먼저 만든다.
+#     1) iOS 코드 서명: App Store Connect API 키 연동
+#     2) Android 키스토어: 'naebang_keystore' 라는 이름으로 .keystore 업로드
+# · 서명 연동 없이 "빌드만" 먼저 확인하고 싶으면 ios_signing / android_signing
+#   블록을 주석 처리하고, 서명 관련 그라들 옵션을 뺀 채로 실행하면 된다.
+# · appId(com.naebang.interior)를 바꾸면 capacitor.config.json 과
+#   아래 bundle_identifier 도 함께 바꾼다. (스토어에 한 번 올리면 변경 불가)
+# ---------------------------------------------------------------------------
+
+workflows:
+  ios-release:
+    name: 내방 iOS App Store 빌드
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      node: latest
+      xcode: latest
+      cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.naebang.interior
+    scripts:
+      - name: npm 패키지 설치
+        script: |
+          npm install
+      - name: iOS 플랫폼 추가 및 동기화
+        script: |
+          [ -d ios ] || npx cap add ios
+          npx cap sync ios
+      - name: iPhone 전용 설정 (iPad 스크린샷 요건 피하기 · 선택)
+        script: |
+          if grep -q 'TARGETED_DEVICE_FAMILY = "1,2"' ios/App/App.xcodeproj/project.pbxproj; then
+            sed -i '' 's/TARGETED_DEVICE_FAMILY = "1,2"/TARGETED_DEVICE_FAMILY = 1/g' ios/App/App.xcodeproj/project.pbxproj
+          fi
+      - name: 빌드 번호 올리기
+        script: |
+          cd ios/App
+          agvtool new-version -all "$BUILD_NUMBER"
+      - name: App Store용 IPA 빌드
+        script: |
+          xcode-project build-ipa \
+            --project "ios/App/App.xcodeproj" \
+            --scheme "App"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    # App Store Connect 자동 업로드를 쓰려면 Codemagic에서 연동을 만든 뒤 주석을 풀어라.
+    # publishing:
+    #   app_store_connect:
+    #     api_key: <Codemagic에 등록한 App Store Connect 연동 이름>
+
+  android-release:
+    name: 내방 Android Google Play 빌드
+    max_build_duration: 60
+    instance_type: linux_x2
+    environment:
+      node: latest
+      java: 17
+      android_signing:
+        - naebang_keystore
+    scripts:
+      - name: npm 패키지 설치
+        script: |
+          npm install
+      - name: Android 플랫폼 추가 및 동기화
+        script: |
+          [ -d android ] || npx cap add android
+          npx cap sync android
+      - name: 서명된 AAB 빌드 (Google Play 업로드용)
+        script: |
+          cd android
+          ./gradlew bundleRelease \
+            -Pandroid.injected.signing.store.file="$CM_KEYSTORE_PATH" \
+            -Pandroid.injected.signing.store.password="$CM_KEYSTORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$CM_KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$CM_KEY_PASSWORD"
+    artifacts:
+      - android/app/build/outputs/bundle/release/*.aab
+      - android/app/build/outputs/mapping/release/mapping.txt
+    # Google Play 자동 게시를 쓰려면 서비스 계정 키를 Codemagic에 연결한 뒤 주석을 풀어라.
+    # publishing:
+    #   google_play:
+    #     credentials: <Codemagic에 등록한 서비스 계정 연동 이름>
+    #     track: internal
